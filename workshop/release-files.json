@@ -127,6 +127,7 @@
       "42/media/lua/server/VSC/WorldSpawnZones.lua",
       "42/media/lua/server/VSC/WorldSpawns.lua",
       "42/media/lua/shared/TimedActions/VSCAmmoCartAction.lua",
+      "42/media/lua/shared/TimedActions/VSCCardReaderBypass.lua",
       "42/media/lua/shared/Translate/CN/IG_UI.json",
       "42/media/lua/shared/Translate/CN/ItemName.json",
       "42/media/lua/shared/Translate/CN/Recipes.json",

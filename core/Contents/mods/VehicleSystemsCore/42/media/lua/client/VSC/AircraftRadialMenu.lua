@@ -3,6 +3,7 @@ require "Vehicles/ISUI/ISVehicleMenu"
 require "VSC/Runtime"
 require "VSC/AircraftSystems"
 require "VSC/AircraftStorageClient"
+require "VSC/AircraftCardReader"
 -- The same native radial widget also displays firearm reload options. Attach
 -- only inside the vehicle builder's call, after its stock slices are populated.
 VSC.AircraftRadialMenu=VSC.AircraftRadialMenu or {wrappers=setmetatable({}, {__mode="k"})}
@@ -42,14 +43,23 @@ function S.add(menu,player)
     end
     if vehicle:getDriver()~=player or not VSC.Registry.get(vehicle) then return end
     local definition=VSC.Registry.get(vehicle)
-    local slices=menu.slices or {};local device=false;local signal=ISVehicleMenu.onSignalDevice
-    for _,slice in ipairs(slices)do if type(signal)=="function" and slice.command and slice.command[1]==signal then device=true;break end end
-    if device then
-        menu:clear()
-        for _,slice in ipairs(slices)do
-            if not slice.command or slice.command[1]~=ISVehicleMenu.onSignalDevice then menu:addSlice(slice.text,slice.texture,unpack(slice.command or {},1,7))end
+    local slices=menu.slices or {}
+    local signal,hotwire=ISVehicleMenu.onSignalDevice,ISVehicleMenu.onHotwire
+    local hotwireSkill=getText("ContextMenu_VehicleHotwireSkill")
+    local kept={}
+    for _,slice in ipairs(slices) do
+        local callback=slice.command and slice.command[1]
+        if slice.text~=hotwireSkill and (not callback or (callback~=signal and callback~=hotwire)) then
+            kept[#kept+1]=slice
         end
     end
+    if #kept~=#slices then
+        menu:clear()
+        for _,slice in ipairs(kept) do
+            menu:addSlice(slice.text,slice.texture,unpack(slice.command or {},1,7))
+        end
+    end
+    VSC.AircraftCardReader.addBypassSlice(menu,player,vehicle)
     S.addCanopy(menu,player,vehicle,definition)
     S.addEjection(menu,player,vehicle)
     if definition.retraction and type(VSC.Runtime.toggleGear)=="function" then

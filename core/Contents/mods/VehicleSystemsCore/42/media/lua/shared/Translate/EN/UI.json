@@ -142,6 +142,8 @@
   "UI_VSC_Dash_CardIn": "EJECT CARD",
   "UI_VSC_Dash_Insert": "INSERT CARD",
   "UI_VSC_Dash_NoCard": "NO CARD",
+  "UI_VSC_CardReaderBypass": "Bypass card reader",
+  "UI_VSC_CardReaderBypassSkill": "Requires Electronics %1",
   "UI_VSC_Dash_Bypass": "BYPASS",
   "UI_VSC_Dash_EjectHint": "Remove the keycard and stop the engine.",
   "UI_VSC_Dash_InsertHint": "Insert this aircraft's keycard.",

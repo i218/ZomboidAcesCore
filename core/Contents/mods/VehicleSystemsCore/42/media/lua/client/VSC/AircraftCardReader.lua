@@ -2,6 +2,8 @@
 require "Vehicles/ISUI/ISVehicleMenu"
 require "VSC/Registry"
 require "VSC/VehicleKeys"
+require "TimedActions/ISTimedActionQueue"
+require "TimedActions/VSCCardReaderBypass"
 VSC.AircraftCardReader={}
 local C=VSC.AircraftCardReader
 function C.context(player)
@@ -38,5 +40,22 @@ function C.engine(player)
     elseif s.inserted or s.bypass or s.available and VSC.VehicleKeys.prepare(player,s.vehicle) then ISVehicleMenu.onStartEngine(player)
     else return false end
     return true
+end
+function C.bypass(player,vehicle)
+    if not VSCCardReaderBypass.available(player,vehicle) or not VSCCardReaderBypass.skilled(player) then
+        return false
+    end
+    ISTimedActionQueue.add(VSCCardReaderBypass:new(player,vehicle))
+    return true
+end
+
+function C.addBypassSlice(menu,player,vehicle)
+    local action=VSCCardReaderBypass
+    if not action.available(player,vehicle) then return end
+    local skilled=action.skilled(player)
+    local label=skilled and getText('UI_VSC_CardReaderBypass')
+        or getText('UI_VSC_CardReaderBypassSkill',action.electronicsRequired)
+    menu:addSlice(label,getTexture('media/ui/vehicles/ignition_hotwired.png'),
+        skilled and C.bypass or nil,player,vehicle)
 end
 return C

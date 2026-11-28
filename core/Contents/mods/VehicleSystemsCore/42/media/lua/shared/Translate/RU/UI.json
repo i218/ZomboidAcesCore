@@ -142,6 +142,8 @@
   "UI_VSC_Dash_CardIn": "ИЗВЛЕЧЬ",
   "UI_VSC_Dash_Insert": "ВСТАВИТЬ",
   "UI_VSC_Dash_NoCard": "НЕТ КАРТЫ",
+  "UI_VSC_CardReaderBypass": "Обойти считыватель карт",
+  "UI_VSC_CardReaderBypassSkill": "Требуется Электроника %1",
   "UI_VSC_Dash_Bypass": "ОБХОД",
   "UI_VSC_Dash_EjectHint": "Извлечь ключ-карту и остановить двигатель.",
   "UI_VSC_Dash_InsertHint": "Вставить ключ-карту этого самолёта.",

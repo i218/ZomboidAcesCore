@@ -142,6 +142,8 @@
   "UI_VSC_Dash_CardIn": "取出卡片",
   "UI_VSC_Dash_Insert": "插入卡片",
   "UI_VSC_Dash_NoCard": "无卡片",
+  "UI_VSC_CardReaderBypass": "旁路读卡器",
+  "UI_VSC_CardReaderBypassSkill": "需要电子学 %1 级",
   "UI_VSC_Dash_Bypass": "旁路",
   "UI_VSC_Dash_EjectHint": "取出钥匙卡并关闭发动机。",
   "UI_VSC_Dash_InsertHint": "插入这架飞机的钥匙卡。",
