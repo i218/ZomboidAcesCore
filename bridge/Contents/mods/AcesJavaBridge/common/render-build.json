@@ -151,7 +151,8 @@
     "RayLoadingPlan.java": "54006c9826ad07e8c751710c94f1d03a3bf499da48a0e6f65119fbb6c41707b5",
     "ServerAircraftRayLoading.java": "1e639b3e9dccd63b977e63ef80844ba08bcb3f88d5c8f7ced011d3394afd4e74",
     "ServerBombLoading.java": "0499b63b7190e562719b96b5d8360df4287e34d6da22b57b5eb70c522b275c0e",
+    "VehicleTransport.java": "71abd594c78cba6e7664bcd01dd5016a760c6ecb0a25106e630d497280c8320a",
     "WorldParticleRender.java": "d0cabf97abe7d99a770fe1eead04386c99dabe42edc5e9fec187567f48dcd085"
   },
-  "jarSha256": "ab67d93dfdb76147a8e5a96164ce1c3e866ffb4935fdb91bf2af397f352b82dd"
+  "jarSha256": "89997a0687db20a9ca69965b523899ca3388a2019c2cc8454b21f0a24738edae"
 }
