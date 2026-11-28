@@ -8,8 +8,8 @@ for name in paths:
  p=Path(name)
  assert not name.startswith(('packs/','build/','.tooling/','private/','secrets/')),name
  assert p.suffix.lower() not in ('.log','.key','.pem','.pfx','.p12','.keystore','.ac','.fbx'),name
- if p.suffix.lower()=='.blend':assert name=='core/Contents/mods/VehicleSystemsCore/common/source-ground-cart/AmmoCart.blend',name
- if p.suffix.lower()=='.x':assert name.startswith('core/Contents/mods/VehicleSystemsCore/42/media/models_X/VSC_AmmoCart') or name in {'core/Contents/mods/VehicleSystemsCore/42/media/models_X/VSC_Parachute.x','core/Contents/mods/VehicleSystemsCore/42/media/models_X/VSC_DetachedRoot.x','core/Contents/mods/VehicleSystemsCore/42/media/models_X/VSC_AccessCard.x','core/Contents/mods/VehicleSystemsCore/42/media/models_X/VSC_IRFlare.x','core/Contents/mods/VehicleSystemsCore/42/media/models_X/VSC_FlareCassette.x'},'Unexpected mesh in public Core'
+ if p.suffix.lower()=='.blend':assert name=='core/Contents/mods/ProjectAcesCore/common/source-ground-cart/AmmoCart.blend',name
+ if p.suffix.lower()=='.x':assert name.startswith('core/Contents/mods/ProjectAcesCore/42/media/models_X/VSC_AmmoCart') or name in {'core/Contents/mods/ProjectAcesCore/42/media/models_X/VSC_Parachute.x','core/Contents/mods/ProjectAcesCore/42/media/models_X/VSC_DetachedRoot.x','core/Contents/mods/ProjectAcesCore/42/media/models_X/VSC_AccessCard.x','core/Contents/mods/ProjectAcesCore/42/media/models_X/VSC_IRFlare.x','core/Contents/mods/ProjectAcesCore/42/media/models_X/VSC_FlareCassette.x'},'Unexpected mesh in public Core'
  if p.suffix in ('.lua','.java','.md','.ps1','.cs','.json','.info','.py'):
   data=(root/p).read_text(encoding='utf-8')
   assert not re.search(r'[A-Za-z]:[\\/]Users[\\/][^<>\s]+',data),'Personal absolute path in '+name

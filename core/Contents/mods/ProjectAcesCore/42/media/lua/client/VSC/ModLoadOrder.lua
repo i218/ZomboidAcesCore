@@ -7,11 +7,11 @@ panel.vscOptionalOrder=true
 local original=panel.getLoadAfterAndRequire
 function panel:getLoadAfterAndRequire(info)
     local requires=info:getRequire()
-    local required={};local owned=info:getId()=="VehicleSystemsCore"
+    local required={};local owned=info:getId()=="ProjectAcesCore"
     if requires then
         for i=0,requires:size()-1 do
             local id=requires:get(i);required[id]=true
-            if id=="VehicleSystemsCore" then owned=true end
+            if id=="ProjectAcesCore" then owned=true end
         end
     end
     local result=original(self,info)

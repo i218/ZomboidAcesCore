@@ -17,5 +17,5 @@ or the GitHub Terms of Service.
 
 The bundled notices identify the third-party materials and their licenses.
 
-- [Core](core/Contents/mods/VehicleSystemsCore/common/info.license)
+- [Core](core/Contents/mods/ProjectAcesCore/common/info.license)
 - [Aces Java Bridge](bridge/Contents/mods/AcesJavaBridge/common/info.license)

@@ -150,9 +150,17 @@ def build(workshop_root=None, refresh_description=False):
         target=wr/config['folder'];below(wr,target)
         # Preserve author-entered metadata/ID on subsequent preparations.
         backup=None
+        renamed={}
         if target.exists():
-            assert {p.name for p in (target/'Contents/mods').iterdir()}==set(sources),'Unexpected existing mod contents'
-            old_info=(target/'Contents/mods'/next(iter(sources))/'42/mod.info').read_text(encoding='utf-8')
+            mod_root=target/'Contents/mods'
+            installed={p.name for p in mod_root.iterdir()}
+            previous=config.get('previousModFolders',{})
+            if installed=={previous.get(mod,mod) for mod in sources}:
+                renamed={mod:previous[mod] for mod in sources if mod in previous}
+            else:
+                assert installed==set(sources),'Unexpected existing mod contents'
+            first=next(iter(sources))
+            old_info=(mod_root/renamed.get(first,first)/'42/mod.info').read_text(encoding='utf-8')
             old_version=re.search(r'^modversion=([0-9.]+)$',old_info,re.M)[1]
             previous_manifest=ROOT/'build/workshop'/old_version/(config['folder']+'-manifest.json')
             old_preview=json.loads(previous_manifest.read_text()).get('sha256',{}).get('preview.png') if previous_manifest.exists() else None
@@ -179,7 +187,25 @@ def build(workshop_root=None, refresh_description=False):
         shutil.copytree(dest,staged)
         assert inventory(staged)==inventory(dest),'Staging hash mismatch'
         in_place=False
-        if backup:
+        if renamed:
+            # Move only the renamed mod folders. The optional Java mod can have
+            # its unchanged JAR open in a running game.
+            moved=[]
+            try:
+                for mod,old_name in renamed.items():
+                    old,new=mod_root/old_name,mod_root/mod
+                    below(mod_root,old);below(mod_root,new)
+                    old.rename(new)
+                    moved.append((mod,old_name))
+                replace_open_target(staged,target,backup)
+            except Exception:
+                for mod,old_name in reversed(moved):
+                    (mod_root/mod).rename(mod_root/old_name)
+                raise
+            for mod,old_name in moved:
+                (backup/'Contents/mods'/mod).rename(backup/'Contents/mods'/old_name)
+            in_place=True
+        elif backup:
             try:target.rename(backup)
             except PermissionError:
                 replace_open_target(staged,target,backup);in_place=True

@@ -1,5 +1,5 @@
 {
-  "VehicleSystemsCore": {
+  "ProjectAcesCore": {
     "runtime": [
       "42/media/AnimSets/player-vehicle/idle/VSCRestingHands.xml",
       "42/media/lua/client/VSC/AircraftAudioAdapter.lua",

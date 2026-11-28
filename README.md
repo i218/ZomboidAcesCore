@@ -6,6 +6,12 @@ A shared aircraft and vehicle framework for Project Zomboid Build 42. Aircraft p
 
 Use the game ZIP under [GitHub Releases](https://github.com/i218/ZomboidAcesCore/releases). The separate sources ZIP contains the maintained code, build tools and approved asset inputs. Neither archive contains local development files.
 
+## Mod ID
+
+The Core Mod ID is `ProjectAcesCore`. For an existing save, enable Project Aces Core in that save's mod list. For a dedicated server, replace the exact `VehicleSystemsCore` entry in `Mods=` with `ProjectAcesCore`. Keep the Workshop item ID `3824474925` in `WorkshopItems=`.
+
+The in-game and sandbox setting keys retain their existing storage names so current settings carry over.
+
 ## Build
 
 Run `python build-workshop.py` to assemble a local Workshop package. For GitHub ZIPs, run `python tools/github-release.py`. Building the optional Java component requires a local copy of the game and the Zombie Buddy SDK.
