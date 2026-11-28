@@ -113,6 +113,27 @@ restoreContainer = function(container, state)
     end
 end
 
+local reconcileContainer
+local function reconcileItem(item,state)
+    assert((item~=nil)==(state~=false),"loaded item presence changed")
+    if not item then return end
+    assert(item:getFullType()==state.kind and item:getID()==state.fields[1],"loaded item identity changed")
+    if state.name then item:setName(state.name) end
+    -- The native reader can put default display keys in a mod-data table.
+    -- The portable snapshot also records whether those keys were absent.
+    replaceData(item:getModData(),state.data)
+    if state.items then reconcileContainer(item:getInventory(),state.items) end
+end
+
+reconcileContainer=function(container,state)
+    assert((container~=nil)==(state~=false),"loaded container layout changed")
+    if not container then return end
+    if container:getCapacity()~=state.capacity then container:setCapacity(state.capacity) end
+    local items=container:getItems()
+    assert(items:size()==#state.items,"loaded container item count changed")
+    for i,item in ipairs(state.items) do reconcileItem(items:get(i-1),item) end
+end
+
 local function snapshot(v)
     local state = {
         script=v:getScriptName(), skin=v:getSkinIndex(), rust=v:getRust(), keyId=v:getKeyId(),
@@ -159,7 +180,22 @@ end
 function T.restore(state, v, native)
     assert(not isClient() and state.version==1, "unsupported transport state")
     local saved=state.portable
-    if not native then
+    if native then
+        replaceData(v:getModData(),saved.data)
+        reconcileItem(v:getCurrentKey(),saved.key)
+        for id,row in pairs(saved.parts) do
+            local part=assert(v:getPartById(id),"missing native vehicle part "..id)
+            if row.condition>=0 and part:getCondition()~=row.condition then part:setCondition(row.condition) end
+            if row.amount~=nil and part:getContainerContentAmount()~=row.amount then
+                part:setContainerContentAmount(row.amount)
+            end
+            replaceData(part:getModData(),row.data)
+            reconcileItem(part:getInventoryItem(),row.item)
+            reconcileContainer(part:getItemContainer(),row.container)
+            v:transmitPartCondition(part)
+            v:transmitPartModData(part)
+        end
+    else
         assert(v:getScriptName()==saved.script, "different vehicle script")
         v:setSkinIndex(saved.skin)
         v:updateSkin()
@@ -180,7 +216,7 @@ function T.restore(state, v, native)
         for id, row in pairs(saved.parts) do
             local part=assert(v:getPartById(id),"missing vehicle part "..id)
             part:setInventoryItem(restoreItem(row.item))
-            part:setCondition(row.condition)
+            if row.condition>=0 then part:setCondition(row.condition) end
             replaceData(part:getModData(),row.data)
             local door, window=part:getDoor(),part:getWindow()
             if row.door then door:setOpen(row.door.open);door:setLocked(row.door.locked) end
@@ -200,15 +236,20 @@ function T.restore(state, v, native)
     end
     v:transmitAlarmed()
     v:transmitModData()
-    if native and VSCVerifyVehicleTransport and not VSCVerifyVehicleTransport(state.native,v) then
-        return false,"native vehicle parts or key"
-    end
     return T.verify(state,v)
 end
 
 function T.verify(state,v,receiptKey)
     local actual=snapshot(v)
     if receiptKey then actual.data[receiptKey]=state.portable.data[receiptKey] end
+    -- Engine initialization assigns a default condition to parts that were
+    -- never initialized. An absent part remains absent in either representation.
+    for id,row in pairs(state.portable.parts) do
+        local restored=actual.parts[id]
+        if row.item==false and row.condition<0 and restored and restored.item==false then
+            restored.condition=row.condition
+        end
+    end
     local mismatch=difference(state.portable,actual,"vehicle")
     return mismatch==nil,mismatch
 end

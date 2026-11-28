@@ -58,6 +58,9 @@ public final class VehicleTransport {
             vehicle = decode(snapshot,square);
             if (vehicle == null || !script.equals(vehicle.getScriptName())) return null;
             vehicle.setScript(script);
+            if (!sameStoredParts(decode(snapshot,square),vehicle)) {
+                throw new java.io.IOException("decoded vehicle parts or ignition failed transport verification");
+            }
             vehicle.setPreviouslyEntered(true);
             int level = square.getZ();
             vehicle.setX(square.getX() + .5f);
@@ -107,17 +110,6 @@ public final class VehicleTransport {
         return bytes.hasRemaining() ? null : vehicle;
     }
 
-    @LuaMethod(name="VSCVerifyVehicleTransport",global=true)
-    public static boolean verify(KahluaTable snapshot, BaseVehicle actual) {
-        if (GameClient.client || snapshot == null || actual == null || actual.getCurrentSquare() == null) return false;
-        try {
-            return sameStoredParts(decode(snapshot,actual.getCurrentSquare()),actual);
-        } catch (Exception ex) {
-            ExceptionLogger.logException(ex);
-            return false;
-        }
-    }
-
     /** Existing transport mods can verify their stock payload before publishing a replacement. */
     @LuaMethod(name="VSCVerifyVehicleTransportPayload",global=true)
     public static boolean verifyPayload(byte[] payload, int version, IsoGridSquare square, BaseVehicle actual) {
@@ -131,8 +123,9 @@ public final class VehicleTransport {
     }
 
     private static boolean sameStoredParts(BaseVehicle expected,BaseVehicle actual) throws java.io.IOException {
-        if (expected==null || !expected.getScriptName().equals(actual.getScriptName())
-                || expected.getPartCount()!=actual.getPartCount()) return false;
+        if (expected==null || !expected.getScriptName().equals(actual.getScriptName())) return false;
+        expected.setScript(expected.getScriptName());
+        if (expected.getPartCount()!=actual.getPartCount()) return false;
         var left=ByteBuffer.allocate(MAX_BYTES);
         var right=ByteBuffer.allocate(MAX_BYTES);
         if (expected.getCurrentKey()!=null) expected.getCurrentKey().saveWithSize(left,false);
