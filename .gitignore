@@ -1,0 +1,31 @@
+# Generated packages, tests and downloaded tools
+/build/
+/.tooling/
+*.class
+*.log
+
+# Local runtime settings and credentials
+*.local.*
+.env
+.env.*
+!.env.example
+!.env.sample
+/secrets/
+/private/
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# Editor and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Python asset tools
+__pycache__/
+*.pyc
