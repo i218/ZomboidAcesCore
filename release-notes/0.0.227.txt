@@ -9,5 +9,6 @@
 [h2]Vehicle transport[/h2]
 [list]
 [*]Road trailers and rail flatcars now apply the same checks when loading vehicles and placing them back in the world.
+[*]A vehicle being loaded or placed cannot be claimed by another carrier while the first operation is still being checked.
 [*]Supported transport add-ons can preserve vehicle details and check restored cargo when Core's optional Zombie Buddy support is enabled.
 [/list]

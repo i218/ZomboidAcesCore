@@ -3,6 +3,11 @@ require "VSC/VehicleTransport"
 VSC = VSC or {}
 VSC.VehicleCargo = VSC.VehicleCargo or {}
 local legacyFlightStates = {"C172FlightData","PA18FlightData","MWHFlightData","JetFlightData"}
+-- All carriers share these reservations for the life of the active world.
+local reservedVehicles = setmetatable({}, {__mode="k"})
+Events.OnInitGlobalModData.Add(function()
+    reservedVehicles = setmetatable({}, {__mode="k"})
+end)
 
 -- A carrier provides persistent slot IDs, world-data and journal names. It owns
 -- proximity, orientation, capacity and legacy formats. Never expose the slot
@@ -85,6 +90,10 @@ function VSC.VehicleCargo.new(options)
         return row and row.state.portable.script
     end
 
+    function S.metadata(car, slot, receipt, name)
+        local row = records()[key(car,slot)]
+        if row and row.receipt == receipt and row.metadata then return row.metadata[name] end
+    end
 
     local function parked(vehicle)
         local data=vehicle:getModData()
@@ -98,9 +107,9 @@ function VSC.VehicleCargo.new(options)
         return not (definition and VSC.WaterDeck and VSC.WaterDeck.hasRiders(vehicle,definition))
     end
 
-    function S.load(car, slot, vehicle, level)
+    function S.load(car, slot, vehicle, level, metadata)
         local id = key(car,slot)
-        if records()[id] then return "busy" end
+        if records()[id] or reservedVehicles[vehicle] then return "busy" end
         if not present(vehicle) or vehicle:getCurrentSquare():getZ() ~= level
             or math.floor(vehicle:getZ()) ~= level or not vehicle:isStopped()
             or not vehicle:getCurrentSquare():TreatAsSolidFloor() or vehicle:getCurrentSquare():isWaterSquare()
@@ -113,12 +122,26 @@ function VSC.VehicleCargo.new(options)
         local ok,state = pcall(VSC.VehicleTransport.capture,vehicle)
         if not ok then print(options.log.." cargo capture: "..tostring(state));return "error" end
         local row = {phase="loading",receipt=getRandomUUID(),state=state,level=level}
+        if metadata then
+            if type(metadata) ~= "table" then return "error" end
+            row.metadata = {}
+            for name, value in pairs(metadata) do
+                local kind = type(value)
+                if type(name) ~= "string"
+                    or (kind ~= "boolean" and kind ~= "string" and kind ~= "number") then return "error" end
+                row.metadata[name] = value
+            end
+        end
         records()[id] = row
+        reservedVehicles[vehicle] = true
         local removed,err = pcall(vehicle.permanentlyRemove,vehicle)
         if not removed then
-            if present(vehicle) then records()[id]=nil end
             print(options.log.." cargo removal: "..tostring(err))
-            return "error"
+            if present(vehicle) then
+                records()[id] = nil
+                reservedVehicles[vehicle] = nil
+                return "error"
+            end
         end
         pending[id] = {vehicle=vehicle, at=getTimestampMs()+500}
         return "busy"
@@ -150,7 +173,10 @@ function VSC.VehicleCargo.new(options)
     local function rollback(id, row, candidate)
         row.phase="removing"
         local ok,err=pcall(candidate.permanentlyRemove,candidate)
-        if not ok then print(options.log.." rollback removal: "..tostring(err));return end
+        if not ok then
+            print(options.log.." rollback removal: "..tostring(err))
+            if present(candidate) then return end
+        end
         pending[id]={vehicle=candidate,at=getTimestampMs()+500}
     end
 
@@ -172,11 +198,13 @@ function VSC.VehicleCargo.new(options)
         local ok,err=pcall(function()
             candidate,native=VSC.VehicleTransport.spawn(row.state,square,heading)
             if not candidate then return end
+            reservedVehicles[candidate] = true
             row.centered=native==true
             candidate:setPreviouslyEntered(true)
             if not native then candidate:setAngles(0,heading,0) end
             local intact,mismatch=VSC.VehicleTransport.restore(row.state,candidate,native)
             assert(intact,"restored vehicle differs from cargo: "..tostring(mismatch))
+            if options.isAircraft(slot) then candidate:getModData().VSCFlightState = nil end
             if options.restored then options.restored(candidate) end
             candidate:getModData()[options.marker]=receipt
             candidate:transmitModData()
@@ -202,17 +230,17 @@ function VSC.VehicleCargo.new(options)
                 local row = records()[id]
                 local vehicle = job.vehicle
                 if not row then
-                    pending[id]=nil
+                    reservedVehicles[vehicle], pending[id] = nil, nil
                 elseif row.phase=="loading" or row.phase=="removing" then
                     if vehicle:isRemovedFromWorld() and not present(vehicle) then
                         if row.phase=="loading" or recordPlacement(row.receipt,false) then row.phase="loaded" end
-                        pending[id]=nil
+                        reservedVehicles[vehicle], pending[id] = nil, nil
                     end
                 elseif row.phase=="placing" then
                     if atDestination(vehicle,row) and vehicle:getModData()[options.marker]==row.receipt then
                         if not row.sqlId or VSCVehicleTransportSaved and VSCVehicleTransportSaved(row.sqlId,row.receipt) then
                             records()[id]=nil
-                            pending[id]=nil
+                            reservedVehicles[vehicle], pending[id] = nil, nil
                         elseif now-job.at>15000 then
                             -- Database ownership is uncertain. Keep the receipt locked.
                             pending[id]=nil
