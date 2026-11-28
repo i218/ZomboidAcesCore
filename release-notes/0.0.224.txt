@@ -1,0 +1,22 @@
+[h1]Project Aces Core — 0.0.224[/h1]
+
+[h2]Isometric flight[/h2]
+[list]
+[*]In the pilot debug menu, switch to simplified isometric flight while parked in isometric view with the parking brake set. You can switch back without restarting. In multiplayer, the switch affects only your local view.
+[/list]
+
+[h2]Aircraft interaction[/h2]
+[list]
+[*]Right-click visible parts of the aircraft, including the nose, wings and tail, to open its context menu.
+[*]Use the V menu on foot to unpack a nearby covered aircraft. Pack it for transport from the right-click menu.
+[/list]
+
+[h2]Aircraft access[/h2]
+[list]
+[*]Use Bypass card reader in the aircraft V menu with Electronics 6 to start without the card. The standard vehicle hotwire action is removed from aircraft.
+[/list]
+
+[h2]Main menu[/h2]
+[list]
+[*]Fixed an audio error when opening the Project A-Life submenu.
+[/list]
