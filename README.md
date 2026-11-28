@@ -2,6 +2,15 @@
 
 A shared aircraft and vehicle framework for Project Zomboid Build 42. Aircraft packs are distributed separately. The optional Aces Java support uses Zombie Buddy for the full flight and rendering features.
 
+## Documentation
+
+Browse the [Project Aces Core Wiki](https://github.com/i218/ZomboidAcesCore/wiki).
+
+- [Core feature and settings reference (RU)](docs/CORE-REFERENCE.ru.md)
+- [How to build an aircraft pack (RU)](docs/AIRCRAFT-AUTHORING.ru.md)
+- [Aircraft and carrier API contracts (RU)](docs/AIRCRAFT-API.ru.md)
+- [Aircraft development and release checklists (RU)](docs/AIRCRAFT-CHECKLISTS.ru.md)
+
 ## Downloads
 
 Use the game ZIP under [GitHub Releases](https://github.com/i218/ZomboidAcesCore/releases). The separate sources ZIP contains the maintained code, build tools and approved asset inputs. Neither archive contains local development files.
