@@ -10,8 +10,6 @@ Use the game ZIP under [GitHub Releases](https://github.com/i218/ZomboidAcesCore
 
 Run `python build-workshop.py` to assemble a local Workshop package. For GitHub ZIPs, run `python tools/github-release.py`. Building the optional Java component requires a local copy of the game and the Zombie Buddy SDK.
 
-## Ask for permission
+## License
 
-Ask for written permission before redistributing original Project Aces material, including it in a modpack, or publishing a modified version, patch, or compatibility add-on that uses it. Normal installation and play are permitted.
-
-See [Project licence](LICENSE.md) and each mod's `common/info.license` for third-party notices. Contact the project via [Issues](https://github.com/i218/ZomboidAcesCore/issues).
+See [permissions and third-party notices](LICENSE.md).

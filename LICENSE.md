@@ -1,7 +1,21 @@
-# Ask for permission
+# Project Aces Core permissions and third-party notices
 
-Original Project Aces code, branding, and other original materials are all rights reserved unless otherwise stated. Normal installation and play are permitted.
+## Original Project Aces code, branding and artwork
 
-Ask for written permission before redistribution, inclusion in modpacks, or publication of modifications, patches, and compatibility add-ons using these materials. For permission, contact the project through [GitHub Issues](https://github.com/i218/ZomboidAcesCore/issues).
+Copyright Project Aces contributors. All rights reserved except as stated here.
 
-Third-party material remains available under its own licences. The notices in each mod's `common/info.license` identify those terms. This policy leaves third-party and statutory rights intact.
+You may download, install and play Project Aces Core. Please obtain prior permission
+from the Project Aces authors to redistribute the mod, include it in a modpack,
+or publish a patch or modified version that uses these original materials.
+Ask via [GitHub Issues](https://github.com/i218/ZomboidAcesCore/issues).
+
+## Third-party materials
+
+Third-party materials remain governed by their own terms. These restrictions
+do not limit rights granted by those licenses, applicable copyright exceptions
+or the GitHub Terms of Service.
+
+The bundled notices identify the third-party materials and their licenses.
+
+- [Core](core/Contents/mods/VehicleSystemsCore/common/info.license)
+- [Aces Java Bridge](bridge/Contents/mods/AcesJavaBridge/common/info.license)

@@ -6,12 +6,17 @@ _privacy=importlib.util.module_from_spec(_spec);_spec.loader.exec_module(_privac
 ARCHIVE='common/AcesSourceAssets.tar.gz';NOTICE='common/SOURCE-ASSETS.txt'
 PERMISSION="""PROJECT ACES — PERMISSIONS AND THIRD-PARTY NOTICES
 
-Original independent Project Aces code, branding and original materials:
-All rights reserved by the Project Aces contributors unless otherwise stated below.
-Prior written permission is required to redistribute these original materials, include them in modpacks, or publish modified editions or patches using them. Please ask the Project Aces author before publishing independent compatibility add-ons as well. Normal installation and play are permitted.
-Contact: https://github.com/i218/ZomboidAcesCore/issues
+Original Project Aces code, branding and artwork:
+Copyright Project Aces contributors. All rights reserved except as stated here.
 
-This permission policy does not replace, revoke or restrict the rights granted by the third-party licences reproduced below. FlightGear-derived assets remain GPL-2.0-or-later; Tiltow cart materials remain CC BY 4.0. Statutory rights and applicable exceptions are unaffected. No warranty is provided beyond any mandatory applicable law.
+You may download, install and play Project Aces Core. Please obtain prior permission
+from the Project Aces authors to redistribute the mod, include it in a modpack,
+or publish a patch or modified version that uses these original materials.
+Ask via https://github.com/i218/ZomboidAcesCore/issues
+
+Third-party materials remain governed by their own terms. These restrictions
+do not limit rights granted by those licenses, applicable copyright exceptions
+or the GitHub Terms of Service.
 
 Source downloads are separate GitHub Release assets. The game package contains no development working files or embedded source archives.
 """
