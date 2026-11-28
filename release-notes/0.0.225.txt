@@ -1,0 +1,7 @@
+[h1]Project Aces Core — 0.0.225[/h1]
+
+[h2]Mod ID[/h2]
+[list]
+[*]The Core Mod ID is now ProjectAcesCore. Enable Project Aces Core in the mod list of an existing save. Server admins should replace VehicleSystemsCore with ProjectAcesCore in Mods=.
+[*]The Workshop item and your existing Core settings carry over.
+[/list]
