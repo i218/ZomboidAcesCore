@@ -4,6 +4,8 @@ A shared aircraft and vehicle framework for Project Zomboid Build 42. Aircraft p
 
 ## Documentation
 
+Browse the [Project Aces Core Wiki](https://github.com/i218/ZomboidAcesCore/wiki).
+
 - [Core feature and settings reference (RU)](docs/CORE-REFERENCE.ru.md)
 - [How to build an aircraft pack (RU)](docs/AIRCRAFT-AUTHORING.ru.md)
 - [Aircraft and carrier API contracts (RU)](docs/AIRCRAFT-API.ru.md)
