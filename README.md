@@ -14,4 +14,4 @@ Run `python build-workshop.py` to assemble a local Workshop package. For GitHub 
 
 Ask for written permission before redistributing original Project Aces material, including it in a modpack, or publishing a modified version, patch, or compatibility add-on that uses it. Normal installation and play are permitted.
 
-See [Permissions](PERMISSIONS.md) and each mod's `common/info.license` for third-party notices. Contact the project via [Issues](https://github.com/i218/ZomboidAcesCore/issues).
+See [Project licence](LICENSE.md) and each mod's `common/info.license` for third-party notices. Contact the project via [Issues](https://github.com/i218/ZomboidAcesCore/issues).

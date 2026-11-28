@@ -78,7 +78,7 @@ def distribution(root,paths,generated,allowed):
 
 def source_entries(repo,tracked,mods,generated,layout):
  repo=Path(repo);generated=Path(generated);entries={}
- root_files={'build-workshop.py','build-render.ps1','tools/package_content.py','tools/release_privacy.py','tools/github-release.py','workshop/package.json','workshop/release-files.json','workshop/steam-baseline.json','workshop/localizations.json','workshop/workshop.txt','workshop/preview.png','workshop/descriptions/english.txt','workshop/descriptions/russian.txt','workshop/descriptions/schinese.txt',f'release-notes/{generated.name}.txt'}
+ root_files={'LICENSE.md','build-workshop.py','build-render.ps1','tools/package_content.py','tools/release_privacy.py','tools/github-release.py','workshop/package.json','workshop/release-files.json','workshop/steam-baseline.json','workshop/localizations.json','workshop/workshop.txt','workshop/preview.png','workshop/descriptions/english.txt','workshop/descriptions/russian.txt','workshop/descriptions/schinese.txt',f'release-notes/{generated.name}.txt'}
  approved=root_files.intersection(tracked)
  for mod,base in mods.items():
   runtime=layout[mod]['runtime']
