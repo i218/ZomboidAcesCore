@@ -94,7 +94,8 @@ function Z.square(W,square)
    -- Equal-area aliases share the marker; individual candidate squares do not.
    local id=profile.fallback.multiple and profile.id..'/zone/'..zone:getX()..':'..zone:getY()..':'..zone:getWidth()..':'..zone:getHeight()or profile.id
    if not W.zoneCompleted(profile,id,zone)then
-   local w,h=profile.halfWidth,profile.halfLength
+   local w=profile.fallback.halfWidth or profile.halfWidth
+   local h=profile.fallback.halfLength or profile.halfLength
    local minX,maxX=zone:getX()+w,zone:getX()+zone:getWidth()-1-w
    local minY,maxY=zone:getY()+h,zone:getY()+zone:getHeight()-1-h
    if minX<=maxX and minY<=maxY then
@@ -106,6 +107,9 @@ function Z.square(W,square)
     if not at or now<at-30000 or now>=at then
      local candidate={};for k,v in pairs(profile)do candidate[k]=v end
      candidate.id=id;candidate.x=cx;candidate.y=cy;candidate.zone=zone;candidate.queueKey=key
+     -- Military-zone candidates use open ground even when the Knox preset is stored indoors.
+     candidate.indoor=nil;candidate.storage=nil
+     candidate.halfWidth=w;candidate.halfLength=h
      if W.queue(candidate)then
       if #Z.recentOrder>=128 then Z.recent[table.remove(Z.recentOrder,1)]=nil end
       Z.recent[key]=now+30000;Z.recentOrder[#Z.recentOrder+1]=key

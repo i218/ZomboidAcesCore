@@ -41,4 +41,62 @@ function C.draw(assembly,body,terrain,contours,project,emit)
     end
     return count
 end
+-- Picking uses the same posed parts and contour data as the visible outline.
+function C.containsScreen(edges,component,assembly,body,x,y,project)
+    local offset,_,scale,q=P.component(component,assembly,body)
+    local localRay=M.rotate(M.conjugate(q),O.direction)
+    localRay=M.v(localRay.x/scale.x,localRay.y/scale.y,localRay.z/scale.z)
+    local s=component.modelScale
+    local origin=M.add(body.position,offset)
+    local function point(at)
+        return project(M.add(origin,M.rotate(q,M.v(edges[at]*scale.x*s,
+            edges[at+1]*scale.y*s,edges[at+2]*scale.z*s))))
+    end
+    local crossings=0
+    for at=1,#edges,12 do
+        local a=edges[at+6]*localRay.x+edges[at+7]*localRay.y+edges[at+8]*localRay.z
+        local b=edges[at+9]*localRay.x+edges[at+10]*localRay.y+edges[at+11]*localRay.z
+        if a*b<=0 then
+            local x0,y0=point(at)
+            local x1,y1=point(at+3)
+            local dx,dy=x1-x0,y1-y0
+            local length=dx*dx+dy*dy
+            if length>0 then
+                local t=M.clamp(((x-x0)*dx+(y-y0)*dy)/length,0,1)
+                if (x-x0-t*dx)^2+(y-y0-t*dy)^2<=4 then return true end
+            end
+            if (y0>y)~=(y1>y) and x<x0+(y-y0)*dx/dy then crossings=crossings+1 end
+        end
+    end
+    return crossings%2==1
+end
+
+local bounds=setmetatable({}, {__mode="k"})
+function C.containsDepth(edges,component,assembly,body,point)
+    local volume=bounds[edges]
+    if not volume then
+        local low=M.v(math.huge,math.huge,math.huge)
+        local high=M.v(-math.huge,-math.huge,-math.huge)
+        for i=1,#edges,12 do
+            for at=i,i+3,3 do
+                low.x=math.min(low.x,edges[at]);high.x=math.max(high.x,edges[at])
+                low.y=math.min(low.y,edges[at+1]);high.y=math.max(high.y,edges[at+1])
+                low.z=math.min(low.z,edges[at+2]);high.z=math.max(high.z,edges[at+2])
+            end
+        end
+        volume={low=low,high=high};bounds[edges]=volume
+    end
+    local offset,_,scale,q=P.component(component,assembly,body)
+    local d=M.rotate(M.conjugate(q),M.sub(point,M.add(body.position,offset)))
+    local s=component.modelScale
+    local low,high=volume.low,volume.high
+    local function within(value,axis,minimum,maximum)
+        local unit=value/(axis*s)
+        local tolerance=.06/math.abs(axis*s)
+        return unit>=minimum-tolerance and unit<=maximum+tolerance
+    end
+    return within(d.x,scale.x,low.x,high.x) and within(d.y,scale.y,low.y,high.y)
+        and within(d.z,scale.z,low.z,high.z)
+end
+
 return C

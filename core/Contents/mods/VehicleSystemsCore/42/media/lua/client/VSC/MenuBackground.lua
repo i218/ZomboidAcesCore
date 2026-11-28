@@ -8,29 +8,22 @@ VSC.MenuBackground=B
 -- state while drawing our menu; leave SFX and UI controls untouched.
 local channels={'Music','Sound'}
 local lease=VSC.MenuAudioLease
-local function musicState(manager)
- local ok,value=pcall(function()
-  local list=manager:getFMODParameters().parameterList
-  for i=0,list:size()-1 do
-   local p=list:get(i);if p:getName()=='MusicState' then return p:calculateCurrentValue() end
-  end
- end)
- return ok and value or nil
-end
-function B.restoreMenuState()
+function B.restoreMenuState(keepNativeState)
  local manager=B.musicStateOwner
- if manager then
-  local current=musicState(manager)
-  if current==nil or current==1 then manager:setMusicState('MainMenu') end
- end
  B.musicStateOwner=nil
+ local main=MainScreen and MainScreen.instance
+ -- SoundManager has a public setter. FMODParameterList fields are private to Lua.
+ -- Once gameplay takes over, restore the volume and leave the engine's state alone.
+ if manager and not keepNativeState and main and not main.inGame then
+  manager:setMusicState('MainMenu')
+ end
 end
 local function optionVolume(name)
  local core=getCore()
  local getter=core['getOption'..name..'Volume']
  return getter and getter(core)/10 or nil
 end
-function B.audio(muted)
+function B.audio(muted,keepNativeState)
  local manager=getSoundManager and getSoundManager()
  if muted and not manager then return end
  -- Restore the manager we actually muted, never transfer stale settings to a new world.
@@ -65,7 +58,7 @@ function B.audio(muted)
   if acquiring or B.musicStateOwner~=manager then manager:setMusicState('Loading');B.musicStateOwner=manager end
   if manager:getMusicVolume()~=0 then manager:setMusicVolume(0) end
  else
-  B.restoreMenuState()
+  B.restoreMenuState(keepNativeState)
  end
 end
 
@@ -119,8 +112,8 @@ function B.draw(main)
  main:drawRect(0,0,width,height,.22,0,0,0)
 end
 
-function B.close()
- B.audio(false)
+function B.close(keepNativeState)
+ B.audio(false,keepNativeState)
  B.started=nil;B.lastReady=nil;B.frameRequests=nil
  -- The engine owns shared textures; never destroy objects still used by its render queue.
  B.textures={}
@@ -135,7 +128,7 @@ function B.guardAudio()
 end
 if Events.OnFETick then Events.OnFETick.Add(B.guardAudio) end
 if Events.OnPreMapLoad then Events.OnPreMapLoad.Add(B.close) end
-if Events.OnCreatePlayer then Events.OnCreatePlayer.Add(B.close) end
+if Events.OnCreatePlayer then Events.OnCreatePlayer.Add(function()B.close(true)end) end
 
 -- Recover a lease left by the previous Lua environment before any new menu draw.
 local manager=getSoundManager and getSoundManager()

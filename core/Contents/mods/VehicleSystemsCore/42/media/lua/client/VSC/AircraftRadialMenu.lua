@@ -2,6 +2,7 @@ require "ISUI/ISRadialMenu"
 require "Vehicles/ISUI/ISVehicleMenu"
 require "VSC/Runtime"
 require "VSC/AircraftSystems"
+require "VSC/AircraftStorageClient"
 -- The same native radial widget also displays firearm reload options. Attach
 -- only inside the vehicle builder's call, after its stock slices are populated.
 VSC.AircraftRadialMenu=VSC.AircraftRadialMenu or {wrappers=setmetatable({}, {__mode="k"})}
@@ -32,11 +33,14 @@ function S.addCanopy(menu,player,vehicle,definition)
     end
     menu:addSlice(text,texture,callback,player,part)
 end
-function S.add(menu)
-    local player=getPlayer()
-    local vehicle=player and player:getVehicle()
-    if not player or not vehicle or vehicle:getDriver()~=player or not VSC.Registry.get(vehicle)
-        or menu~=getPlayerRadialMenu(player:getPlayerNum()) then return end
+function S.add(menu,player)
+    if not player or menu~=getPlayerRadialMenu(player:getPlayerNum()) then return end
+    local vehicle=player:getVehicle()
+    if not vehicle then
+        VSC.AircraftStorage.addUnpackSlice(menu,player,ISVehicleMenu.getVehicleToInteractWith(player))
+        return
+    end
+    if vehicle:getDriver()~=player or not VSC.Registry.get(vehicle) then return end
     local definition=VSC.Registry.get(vehicle)
     local slices=menu.slices or {};local device=false;local signal=ISVehicleMenu.onSignalDevice
     for _,slice in ipairs(slices)do if type(signal)=="function" and slice.command and slice.command[1]==signal then device=true;break end end
@@ -89,6 +93,13 @@ function S.add(menu)
     end
 end
 function S.install()
+    local pick=ISVehicleMenu and ISVehicleMenu.getVehicleToInteractWith
+    if type(pick)=="function" and not S.wrappers[pick] then
+        local wrapped=function(player,...)
+            return pick(player,...) or VSC.AircraftStorage.nearbyPacked(player)
+        end
+        S.wrappers[wrapped]=true;ISVehicleMenu.getVehicleToInteractWith=wrapped
+    end
     local build=ISVehicleMenu and ISVehicleMenu.showRadialMenu
     if type(build)=="function" and not S.wrappers[build] then
         local wrapped=function(player,...)
@@ -103,8 +114,8 @@ function S.install()
     local original=ISRadialMenu and ISRadialMenu.addToUIManager
     if type(original)~="function" or S.wrappers[original] then return end
     local wrapper=function(menu,...)
-        if S.buildPlayer==getPlayer() then
-            local ok,err=pcall(S.add,menu)
+        if S.buildPlayer then
+            local ok,err=pcall(S.add,menu,S.buildPlayer)
             if not ok and S.lastError~=tostring(err) then
                 S.lastError=tostring(err);print("[VSC] aircraft radial: "..S.lastError)
             end
