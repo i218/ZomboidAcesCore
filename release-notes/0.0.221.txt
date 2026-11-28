@@ -1,0 +1,24 @@
+[h1]Project Aces Core — 0.0.221[/h1]
+[h2]Main menu[/h2]
+[list]
+[*]The ACES lettering waits until its texture and the game logo are ready, so there is no loading placeholder.
+[*]You can keep the ACES visuals and choose whether to mute the stock menu music and ambience. Menu clicks and in-game sounds keep their own settings.
+[/list]
+
+[h2]Aircraft storage[/h2]
+[list]
+[*]Compatible aircraft can be packed for transport or unpacked on foot from the world context menu. Packed aircraft must be unpacked before boarding.
+[*]Simplified aircraft load their visible models faster at spawn and use fewer rendered parts during transport, reducing the load on nearby players in Viewpoint and isometric view.
+[/list]
+
+[h2]Vehicle transport compatibility[/h2]
+[list]
+[*]The stock W900 car trailer refuses aircraft loading and shows a notice. On multiplayer servers with Zombie Buddy aircraft support, the server also enforces the restriction.
+[/list]
+
+[h2]Isometric flight[/h2]
+[list]
+[*]Native isometric view can use assisted flight without Zombie Buddy. The controls help with rotation, banking, holding altitude and flaring over loaded terrain.
+[*]Distant ground imagery with Zombie Buddy aircraft support is available in isometric view in solo and multiplayer. It uses the map's imagery when available and supports one local player.
+[*]The main menu reminds players when Zombie Buddy aircraft support is missing. Tick Do not show again to dismiss it. The pilot card also explains the requirement.
+[/list]
