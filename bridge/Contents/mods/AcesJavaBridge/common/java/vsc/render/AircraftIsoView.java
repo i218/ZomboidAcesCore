@@ -19,7 +19,7 @@ public final class AircraftIsoView {
  public static float heightFor(zombie.vehicles.BaseVehicle vehicle,float physical){return airborne(vehicle)?height(physical):physical;}
  public static float height(float physical){return enabled&&Float.isFinite(physical)?Math.min(physical,SAFE_METRES):physical;}
  public static double scale(double altitude){return 1/Math.max(1,Math.max(0,altitude)/120.0);}
- public static boolean active(){return enabled&&!AircraftRender.viewpointEnabled();}
+ public static boolean active(){return enabled&&AircraftRender.javaPresentation()&&!AircraftRender.viewpointEnabled();}
  @LuaMethod(name="VSCSetJavaIsometric",global=true)
  public static void configure(boolean on,boolean ground){
   if(enabled!=on||terrain!=ground){AircraftIsoTerrain.release();AircraftIsoTerrain.retry();}enabled=on;terrain=ground;

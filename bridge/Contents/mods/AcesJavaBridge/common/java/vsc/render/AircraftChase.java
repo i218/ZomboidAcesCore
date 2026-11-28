@@ -56,7 +56,8 @@ public final class AircraftChase {
     public static void capture(Object frame,BaseVehicle vehicle,long now,long lookedAt) {
         Object shot=AircraftRender.get(frame,"cameraShot");
         Placed previous=placed.get();if(previous!=null && previous.shot==shot)placed.remove();
-        if(AircraftRender.profile(vehicle)==null || AircraftRender.freeCamera(frame)) {shots.remove(shot);return;}
+        var profile=AircraftRender.profile(vehicle);
+        if(profile==null || AircraftRender.freeCamera(frame)) {shots.remove(shot);return;}
         Quaternionf target=vehicle.jniTransform.getRotation(new Quaternionf());
         if(!finite(target) || target.lengthSquared()<1e-8f) {shots.remove(shot);return;}
         target.normalize();
@@ -92,11 +93,13 @@ public final class AircraftChase {
         }
         state.inputYaw=yaw;state.inputPitch=pitch;state.lookedAt=lookedAt;
         boolean manual=true; // Preserve aircraft-relative orbit; idle never recentres it.
-        shots.put(shot,new Pose(new Quaternionf(state.rotation),new Quaternionf(target),state.orbitYaw,state.orbitPitch,yaw,pitch,manual,AircraftRender.elevated(vehicle),AircraftRender.profile(vehicle).radius(),vehicle.jniTransform.origin.y-vehicle.getZ()*AircraftRender.HEIGHT_SCALE));
+        shots.put(shot,new Pose(new Quaternionf(state.rotation),new Quaternionf(target),state.orbitYaw,state.orbitPitch,yaw,pitch,manual,AircraftRender.elevated(vehicle),profile.radius(),vehicle.jniTransform.origin.y-vehicle.getZ()*AircraftRender.HEIGHT_SCALE));
     }
     public static float distance(BaseVehicle vehicle) {
+        var profile=AircraftRender.profile(vehicle);
+        if(profile==null)return 0;
         Follow state=follows.computeIfAbsent(vehicle,v->new Follow());
-        return AircraftRender.profile(vehicle).radius()*2.6f*state.zoom;
+        return profile.radius()*2.6f*state.zoom;
     }
     public static boolean zoom(BaseVehicle vehicle,int wheel) {
         if(AircraftRender.profile(vehicle)==null || wheel==0)return false;

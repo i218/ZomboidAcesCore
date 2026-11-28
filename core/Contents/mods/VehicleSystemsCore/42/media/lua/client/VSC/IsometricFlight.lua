@@ -10,7 +10,8 @@ local pitchAxis=M.v(1,0,0)
 local rollAxis=M.v(0,0,1)
 
 function A.available()
-    return not VSCSetJavaIsometric and not (VSC.PhysicsBridge and VSC.PhysicsBridge.ready)
+    local luaMode=VSC.CockpitDebug and VSC.CockpitDebug.luaSimulation()
+    return (luaMode or not VSCSetJavaIsometric and not (VSC.PhysicsBridge and VSC.PhysicsBridge.ready))
         and VSC.IsometricPresentation.isometric()
 end
 

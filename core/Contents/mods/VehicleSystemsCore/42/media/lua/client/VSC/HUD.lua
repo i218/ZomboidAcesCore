@@ -37,6 +37,7 @@ function HUD.fillMenu(context,player)
         debugMenu:addOption(getText("UI_VSC_Diagnostics"),r,r.logDiagnostics)
         debugMenu:addOption(getText("UI_VSC_DebugMechanics"),player,VSC.DebugMechanics.open)
         VSC.CockpitDebug.menu(debugMenu,player)
+        VSC.CockpitDebug.flightModeMenu(debugMenu,player)
         if VSC.FleetMenu then VSC.FleetMenu.options(debugMenu,true) end
     end
     if r.adminAllowed() then

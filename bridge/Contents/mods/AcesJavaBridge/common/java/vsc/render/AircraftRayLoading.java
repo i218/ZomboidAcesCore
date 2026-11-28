@@ -21,7 +21,7 @@ public final class AircraftRayLoading {
   State(IsoPlayer p,BaseVehicle v){player=new WeakReference<>(p);vehicle=new WeakReference<>(v);owner=new IsoChunkMap(cell);owner.ignore=true;owner.playerId=p.getPlayerNum();}
  }
  @LuaMethod(name="VSCSetAircraftRayLoading",global=true)
- public static void setEnabled(boolean value){IsoChunkMap.bSettingChunk.lock();try{enabled=value;if(!value)clear();}finally{IsoChunkMap.bSettingChunk.unlock();}}
+ public static void setEnabled(boolean value){IsoChunkMap.bSettingChunk.lock();try{enabled=value&&AircraftRender.javaSimulation();if(!enabled)clear();}finally{IsoChunkMap.bSettingChunk.unlock();}}
  @LuaMethod(name="VSCClearAircraftRayLoading",global=true)
  public static void clear(){
   IsoChunkMap.bSettingChunk.lock();try{for(int i=0;i<states.length;i++)drop(i);cold.clear();owned.clear();cell=null;connection=null;next=0;}

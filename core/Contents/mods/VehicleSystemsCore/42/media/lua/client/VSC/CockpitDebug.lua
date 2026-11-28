@@ -1,6 +1,7 @@
 require "VSC/MenuModel"
 require 'VSC/ModelVisibility'
 require 'VSC/Registry'
+require 'VSC/ParkedExit'
 VSC.CockpitDebug={}
 local D,V=VSC.CockpitDebug,VSC.ModelVisibility
 function D.allowed(vehicle)
@@ -39,6 +40,59 @@ function D.menu(context,player)
   option.checkMark=not (D.vehicle==v and D.hidden[g.id])
  end
  sub:addOption(getText('UI_VSC_DebugRestoreLayers'),nil,D.reset)
+end
+function D.luaSimulation()
+    return D.luaPresentation == true and not isClient()
+end
+
+local function canSwitch(player, vehicle)
+    local runtime=VSC.Runtime
+    return runtime.debugAllowed() and player and vehicle and player==getPlayer() and not player:isDead()
+        and getNumActivePlayers()==1 and player:getVehicle()==vehicle and vehicle:getDriver()==player
+        and not vehicle:isRemovedFromWorld() and runtime.vehicleObject==vehicle
+        and not (runtime.streamingMomentum and runtime.streamingMomentum.waiting)
+        and not (VSC.AircraftTeleport and VSC.AircraftTeleport.busy(vehicle))
+        and (D.luaPresentation or VSC.IsometricPresentation.isometric())
+        and VSC.ParkedExit.ready(vehicle)
+end
+
+local function setFlightMode(luaMode)
+    if VSC.IsometricPresentation then VSC.IsometricPresentation.reset() end
+    if VSC.IsometricOverlay then VSC.IsometricOverlay.close() end
+    if not VSCSetDebugLuaFlightMode(luaMode) then return false end
+    D.luaPresentation=luaMode
+    return true
+end
+
+function D.switchFlightMode(player, vehicle)
+    if not VSCSetDebugLuaFlightMode or not canSwitch(player, vehicle) then return end
+    if not setFlightMode(not D.luaPresentation) then return end
+    local runtime=VSC.Runtime
+    runtime.isometricFlight=nil
+    runtime.previous=nil
+    VSC.Physics.invalidate(vehicle)
+    if VSC.RayLoading then VSC.RayLoading.tick() end
+end
+
+function D.flightModeMenu(context, player)
+    local vehicle=player and player:getVehicle()
+    if not VSCSetDebugLuaFlightMode or not VSC.Registry.get(vehicle) or vehicle:getDriver()~=player then return end
+    local key=D.luaPresentation and 'UI_VSC_DebugUseJavaFlight'
+        or isClient() and 'UI_VSC_DebugUseLuaView' or 'UI_VSC_DebugUseLuaFlight'
+    local option=context:addOption(getText(key),player,D.switchFlightMode,vehicle)
+    option.notAvailable=not canSwitch(player,vehicle)
+    if option.notAvailable then
+        local tooltip=ISWorldObjectContextMenu.addToolTip()
+        tooltip.description=getText('UI_VSC_DebugFlightModeParked')
+        option.toolTip=tooltip
+    end
+end
+
+local function restoreFlightMode()
+    if D.luaPresentation and VSCSetDebugLuaFlightMode then setFlightMode(false) end
+end
+for _,name in ipairs({'OnDisconnect','OnMainMenuEnter','OnGameStart'}) do
+    if Events[name] then Events[name].Add(restoreFlightMode) end
 end
 D.reset()
 Events.OnTick.Add(function()if D.vehicle and not D.allowed(D.vehicle)then D.reset()end end)

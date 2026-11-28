@@ -27,6 +27,7 @@ function Panel:render()
     end
 end
 function H.isometric()
+    if VSCIsIsometricView then return VSCIsIsometricView() end
     if Viewpoint then
         local api=Viewpoint.View
         if not api or not api.next then return false end
@@ -81,8 +82,9 @@ function H.prepare()
     local profile=systems and systems.isometric
     -- Bridge owns a separate accurate world pass. This feature never needs it,
     -- and must not compete with it or with Viewpoint's first/third-person views.
-    if not profile or VSCRegisterAircraftRender or not H.isometric()
-        or (VSC.Settings and VSC.Settings.luaIsometric and not VSC.Settings.luaIsometric())
+    local luaMode=VSC.CockpitDebug and VSC.CockpitDebug.luaPresentation
+    if not profile or (VSCRegisterAircraftRender and not luaMode) or not H.isometric()
+        or (not luaMode and VSC.Settings and VSC.Settings.luaIsometric and not VSC.Settings.luaIsometric())
         or (getNumActivePlayers and getNumActivePlayers()>1) then
         if H.panels then H.close() end
         return

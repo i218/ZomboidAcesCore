@@ -203,7 +203,7 @@ function P.prepare()
     if P.validSample(cell,sample) then
      -- Java already supplies outdoor model ambient and tracks actual draws.
      -- Lua-only native rendering borrows a light square and shadow floor.
-     if not VSCRegisterAircraftRender then borrow(vehicle,vehicle,sample.light,own and 0 or vehicle:getZ(),false) end
+     if not VSCRegisterAircraftRender or (VSC.CockpitDebug and VSC.CockpitDebug.luaPresentation) then borrow(vehicle,vehicle,sample.light,own and 0 or vehicle:getZ(),false) end
      if own and height>sample.base:getZ()+1 then
       -- A null listener square makes stock wall acoustics return its documented
       -- open-air value (127), without muting sound or changing world/physics.
@@ -253,7 +253,7 @@ function P.draw()
   local sample=P.cache[vehicle]
    if not P.validSample(getCell(),sample) then sample=nil;P.cache[vehicle]=nil end
   if systems and (systems.pilotVisibility or systems.isometric) and not vehicle:isRemovedFromWorld()
-   and not (sample and VSCRegisterAircraftRender) then
+   and not (sample and VSCRegisterAircraftRender and not (VSC.CockpitDebug and VSC.CockpitDebug.luaPresentation)) then
    local own=viewer:getVehicle()==vehicle
    local square=sample and sample.base or vehicle:getCurrentSquare()
    square=checked(getCell(),square,stamp(square))

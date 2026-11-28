@@ -32,7 +32,7 @@ public final class AircraftCameraFrame {
   }
  }
  private static BaseVehicle owner(Object frame){var ref=owned.get(frame);return ref==null?null:ref.get();}
- public static boolean active(Object frame){return owner(frame)!=null && !AircraftRender.freeCamera(frame);}
+ public static boolean active(Object frame){return AircraftRender.javaPresentation() && owner(frame)!=null && !AircraftRender.freeCamera(frame);}
  private static void rotation(Object frame,Quaternionf q) {
   BaseVehicle vehicle=owner(frame);if(vehicle==null || !Float.isFinite(q.x) || !Float.isFinite(q.y) || !Float.isFinite(q.z) || !Float.isFinite(q.w) || q.lengthSquared()<1e-8f)return;
   float yaw=cockpitYaw.computeIfAbsent(vehicle,v->AircraftRender.number(frame,"viewYaw"));
@@ -51,7 +51,8 @@ public final class AircraftCameraFrame {
   AircraftTelemetry.placed(frame,out);
  }
  public static void align(Object frame,ModelSlotRenderData slot,BaseVehicle vehicle)throws Exception {
-  if(owner(frame)!=vehicle || AircraftRender.profile(vehicle)==null || AircraftRender.freeCamera(frame) || slot.modelData.isEmpty())return;
+  var p=AircraftRender.profile(vehicle);
+  if(owner(frame)!=vehicle || p==null || AircraftRender.freeCamera(frame) || slot.modelData.isEmpty())return;
   var root=slot.modelData.get(0);
   if(!(root.modelInstance instanceof VehicleModelInstance) || root.xfrm==null)return;
   // VehicleCapture has just calculated its native placement matrix. Its slot may
@@ -60,7 +61,7 @@ public final class AircraftCameraFrame {
   Matrix4f matrix=new Matrix4f((Matrix4f)AircraftRender.field(capture,"place").get(null)).mul(root.xfrm);
   if(!matrix.isFinite())return;
   Vector3f centre=matrix.transformPosition(new Vector3f());
-  var p=AircraftRender.profile(vehicle);Vector3f localEye=eyes.get(frame);
+  Vector3f localEye=eyes.get(frame);
   Vector3f eye=matrix.transformPosition(localEye==null?new Vector3f(p.x(),p.y(),p.z()):new Vector3f(localEye));
   AircraftRender.put(frame,"eyeX",eye.x);AircraftRender.put(frame,"eyeY",eye.y);AircraftRender.put(frame,"eyeZ",eye.z);AircraftRender.put(frame,"eyeLean",0f);
   Object shot=AircraftRender.get(frame,"cameraShot");

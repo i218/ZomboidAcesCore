@@ -4,7 +4,8 @@ local R=VSC.RayLoading
 function R.tick()
  if not VSCSetAircraftRayLoading then return end
  local options=SandboxVars and SandboxVars.VehicleSystemsCore
- local enabled=not R.suspended and (not options or options.RayLoading~=false)
+ local luaMode=VSC.CockpitDebug and VSC.CockpitDebug.luaSimulation()
+ local enabled=not luaMode and not R.suspended and (not options or options.RayLoading~=false)
  if enabled~=R.enabled then VSCSetAircraftRayLoading(enabled);R.enabled=enabled end
 end
 function R.clear()

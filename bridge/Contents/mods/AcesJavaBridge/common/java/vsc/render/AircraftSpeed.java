@@ -20,7 +20,7 @@ public final class AircraftSpeed {
   if(script==null || !script.matches("[A-Za-z_][A-Za-z0-9_]*\\.[A-Za-z_][A-Za-z0-9_]*") || script.length()>128)throw new IllegalArgumentException("Invalid aircraft script");
   return scripts.add(script) || scripts.contains(script);
  }
- public static boolean registered(BaseVehicle v){return v!=null && v.getScript()!=null && scripts.contains(v.getScript().getFullName());}
+ public static boolean registered(BaseVehicle v){return AircraftRender.javaSimulation() && v!=null && v.getScript()!=null && scripts.contains(v.getScript().getFullName());}
  public static boolean uncap(BaseVehicle v){
   if(!registered(v) || v.getController()==null || v.getId()<0)return false;
   try {

@@ -31,7 +31,8 @@ function T.apply(d)
             referenceSpeed=d.controls.referenceSpeed}
     end
     local requested=T.resolve(d,"TakeoffSpeedKmh")
-    local speed=VSC.PhysicsBridge and VSC.PhysicsBridge.ready and requested or math.min(requested,c.luaMaxKmh)
+    local luaMode=VSC.CockpitDebug and VSC.CockpitDebug.luaSimulation()
+    local speed=not luaMode and VSC.PhysicsBridge and VSC.PhysicsBridge.ready and requested or math.min(requested,c.luaMaxKmh)
     d.flight.takeoffRequestedKmh=requested
     -- Reconcile on every application: the maximum may change without recalibration.
     local speedFactor=1/math.sqrt(efficiency)

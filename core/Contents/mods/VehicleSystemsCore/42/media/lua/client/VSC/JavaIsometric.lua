@@ -3,7 +3,7 @@ require 'VSC/Registry'
 local previousHeight,previousTerrain
 local held=false
 local function sync()
-    if not VSCSetJavaIsometric then return end
+    if not VSCSetJavaIsometric or (VSC.CockpitDebug and VSC.CockpitDebug.luaPresentation) then return end
     local height,terrain=VSC.Settings.javaIsometric()
     if height~=previousHeight or terrain~=previousTerrain then
         VSCSetJavaIsometric(height,terrain);previousHeight=height;previousTerrain=terrain

@@ -29,7 +29,21 @@ public final class AircraftRender {
         if(script==null || !script.startsWith("Base.") || !Double.isFinite(x+y+z+radius) || radius<=0 || radius>100)throw new IllegalArgumentException("Invalid aircraft render profile");
         profiles.put(script,new Profile((float)x,(float)y,(float)z,(float)radius));
     }
-    public static Profile profile(BaseVehicle v) {return v==null || v.getScript()==null ? null:profiles.get(v.getScript().getFullName());}
+    private static volatile boolean luaPresentation;
+    static boolean javaPresentation() {return !luaPresentation;}
+    static boolean javaSimulation() {
+        return !luaPresentation || zombie.network.GameClient.client || zombie.network.GameServer.server;
+    }
+    @LuaMethod(name="VSCSetDebugLuaFlightMode",global=true)
+    public static boolean setDebugLuaFlightMode(boolean enabled) {
+        if(zombie.network.GameServer.server || enabled && !zombie.core.Core.debug) return false;
+        if(luaPresentation==enabled) return true;
+        if(enabled && !zombie.network.GameClient.client) AircraftRayLoading.setEnabled(false);
+        luaPresentation=enabled;
+        AircraftIsoView.reset();
+        return true;
+    }
+    public static Profile profile(BaseVehicle v) {return !javaPresentation() || v==null || v.getScript()==null ? null:profiles.get(v.getScript().getFullName());}
     public static BaseVehicle aircraft(IsoGameCharacter p) {BaseVehicle v=p==null ? null:p.getVehicle();return profile(v)==null ? null:v;}
     public static float altitude(BaseVehicle v) {return v.jniTransform.origin.y/HEIGHT_SCALE;}
     public static boolean elevated(BaseVehicle v) {return profile(v)!=null && Float.isFinite(altitude(v)) && altitude(v)-v.getZ()>1;}
@@ -148,21 +162,22 @@ public final class AircraftRender {
     }
     public static void prepareChase(Object step) {
         BaseVehicle v=cameraVehicle.get();if(v==null)return;
+        float distance=AircraftChase.distance(v);if(distance<=0)return;
         Object mix=get(get(step,"rig"),"mix");
         float base=number(step,"base");
         try {
             java.lang.reflect.Method sized=step.getClass().getDeclaredMethod("sized",float.class);sized.setAccessible(true);
             float factor=((Number)sized.invoke(null,base)).floatValue()*number(mix,"distance");
-            if(factor>0.01f)put(step,"farther",AircraftChase.distance(v)/factor);
+            if(factor>0.01f)put(step,"farther",distance/factor);
         }catch(Exception e){throw new IllegalStateException("Aircraft boom",e);}
     }
     public static void chase(Object frame) {
         BaseVehicle v=cameraVehicle.get();if(v==null || freeCamera(frame))return;
-        Object shot=get(frame,"cameraShot");Profile p=profile(v);
+        float distance=AircraftChase.distance(v);if(distance<=0)return;
+        Object shot=get(frame,"cameraShot");
         put(shot,"pivotX",-(v.getX()-number(frame,"camX")));
         put(shot,"pivotY",v.jniTransform.origin.y-number(frame,"camZ")*HEIGHT_SCALE);
         put(shot,"pivotZ",-(v.getY()-number(frame,"camY")));
-        float distance=AircraftChase.distance(v);
         put(shot,"distance",distance);
         // AircraftChase.place owns its rotated ground collision trace as well
         // as the minimum external radius. Do not apply the car boom a second time.
