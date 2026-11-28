@@ -230,6 +230,7 @@
       "42/media/lua/shared/VSC/TextSymbols.lua",
       "42/media/lua/shared/VSC/TyreService.lua",
       "42/media/lua/shared/VSC/VehicleKeys.lua",
+      "42/media/lua/shared/VSC/VehicleCargo.lua",
       "42/media/lua/shared/VSC/VehicleTransport.lua",
       "42/media/lua/shared/VSC/VisualLifecycle.lua",
       "42/media/lua/shared/VSC/WalkingCollision.lua",
