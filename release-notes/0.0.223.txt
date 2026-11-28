@@ -1,26 +1,17 @@
 [h1]Project Aces Core — 0.0.223[/h1]
-[h2]Main menu[/h2]
-[list]
-[*]Fixed a menu audio error when opening the Project A-Life submenu.
-[*]The ACES lettering waits until its texture and the game logo are ready, so there is no loading placeholder.
-[*]You can keep the ACES visuals and choose whether to mute the stock menu music and ambience. Menu clicks and in-game sounds keep their own settings.
-[/list]
-
-[h2]Aircraft storage[/h2]
-[list]
-[*]Right-click the aircraft model to open its context menu, including on the nose, wings and tail. On foot, you can also unpack a nearby covered aircraft from the V menu. Use the right-click menu to pack it again.
-[*]Simplified aircraft load their visible models faster at spawn and use fewer rendered parts during transport, reducing the load on nearby players in Viewpoint and isometric view.
-[/list]
-
-[h2]Vehicle transport compatibility[/h2]
-[list]
-[*]The stock W900 car trailer refuses aircraft loading and shows a notice. On multiplayer servers with Zombie Buddy aircraft support, the server also enforces the restriction.
-[/list]
 
 [h2]Isometric flight[/h2]
 [list]
-[*]The pilot debug menu can switch a parked aircraft between its normal Zombie Buddy mode and simplified isometric flight without restarting. In multiplayer this switches the local display only.
-[*]Native isometric view can use assisted flight without Zombie Buddy. The controls help with rotation, banking, holding altitude and flaring over loaded terrain.
-[*]Distant ground imagery with Zombie Buddy aircraft support is available in isometric view in solo and multiplayer. It uses the map's imagery when available and supports one local player.
-[*]The main menu reminds players when Zombie Buddy aircraft support is missing. Tick Do not show again to dismiss it. The pilot card also explains the requirement.
+[*]In the pilot debug menu, switch to simplified isometric flight while parked in isometric view with the parking brake set. You can switch back without restarting. In multiplayer, the switch affects only your local view.
+[/list]
+
+[h2]Aircraft interaction[/h2]
+[list]
+[*]Right-click visible parts of the aircraft, including the nose, wings and tail, to open its context menu.
+[*]Use the V menu on foot to unpack a nearby covered aircraft. Pack it for transport from the right-click menu.
+[/list]
+
+[h2]Main menu[/h2]
+[list]
+[*]Fixed an audio error when opening the Project A-Life submenu.
 [/list]
