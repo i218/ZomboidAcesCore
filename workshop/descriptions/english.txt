@@ -62,5 +62,8 @@ A four-wheel towable cart carries two supported weapons, one per cradle. Use the
 [h2]Three viewing modes[/h2]
 Viewpoint, isometric with Zombie Buddy aircraft support, and independent isometric without Zombie Buddy. The optional Java isometric mode adds distant flat surface imagery beneath the aircraft, altitude-dependent distance/scale and high-altitude aircraft visibility. It does not load gameplay territory. Map imagery is required; distant buildings and trees are not three-dimensional. Two live mod settings control the height support and surface layer. Distant surface imagery supports one local player in solo and multiplayer.
 
-[h2]Mod ID[/h2]
-The Core Mod ID is [b]ProjectAcesCore[/b]. If updating an existing save, enable Core in that save’s mod list. On a server, use ProjectAcesCore in Mods=. Workshop ID: 3824474925.
+[h2]Workshop ID / Mod IDs[/h2]
+Workshop ID: [b]3824474925[/b]
+Core Mod ID: [b]ProjectAcesCore[/b]
+Optional Java Bridge Mod ID: [b]AcesJavaBridge[/b]
+For an existing save, enable Project Aces Core in that save. On a server, use ProjectAcesCore in Mods=.

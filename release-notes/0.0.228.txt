@@ -1,0 +1,27 @@
+[h1]Project Aces Core — 0.0.228[/h1]
+
+[h2]PZVR cockpit controls[/h2]
+[list]
+[*]Optional Zombie Buddy support connects the pilot dashboard to PZVR 0.2.1. The F-16's right-hand grip controls pitch and roll, and its left-hand grip controls dry thrust.
+[*]Letting go of the controls, losing tracking or leaving the pilot seat releases the grips. Existing flight controls remain available.
+[*]Multiplayer uses the existing pilot authority and synchronization. Use the same Core version on the server and clients.
+[/list]
+
+[h2]Mod ID[/h2]
+[list]
+[*]The Core Mod ID is now [b]ProjectAcesCore[/b]. In an existing save, enable Project Aces Core in the save's mod list. On a dedicated server, replace VehicleSystemsCore with ProjectAcesCore in Mods=.
+[*]Keep the existing Workshop item ID in WorkshopItems=. Core's in-game and sandbox settings carry over.
+[/list]
+
+[h2]Vehicle transport[/h2]
+[list]
+[*]Compatible road trailer and rail flatcar add-ons can use the same Core checks for loading and unloading vehicles.
+[*]A carrier reserves a vehicle while loading or placement is being verified. Another carrier cannot claim it during that operation.
+[*]Transport preserves vehicle identity and checks restored parts and cargo. With optional Zombie Buddy support, Core also verifies the native vehicle data and confirms the saved placement before releasing the cargo slot.
+[*]An aircraft unloaded by a compatible carrier starts with a fresh flight state at its destination.
+[/list]
+
+[h2]Documentation[/h2]
+[list]
+[*]Added a Core reference, an aircraft authoring guide, an API reference, and release checklists to the [url=https://github.com/i218/ZomboidAcesCore/wiki]GitHub Wiki[/url].
+[/list]

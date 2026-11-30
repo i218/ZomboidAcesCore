@@ -40,6 +40,11 @@ function C.update(state,input,body,definition,dt,bench)
     end
     if state.neutralLatched then
         if not input.throttleHeld then state.neutralLatched=false;state.neutralDirection=nil end
+    elseif M.finite(input.throttleTarget) then
+        local target=M.clamp(input.throttleTarget,0,1)
+        local rate=state.throttle<0 and C.reverseRate or C.throttleRate
+        state.throttle=state.throttle+M.clamp(target-state.throttle,-dt*rate,dt*rate)
+        state.neutralPause=0;state.neutralDirection=nil
     elseif input.throttleDelta~=0 and not boostHandled then
         local direction=input.throttleDelta>0 and 1 or -1
         if state.throttle==0 then

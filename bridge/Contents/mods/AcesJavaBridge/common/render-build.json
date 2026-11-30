@@ -131,6 +131,8 @@
     "PatchPivot.java": "2819144a9ba4a2f3c1b59f68e30ec4947798ebdeeaf7e48f37ac5d6d4a1b0ba4",
     "PatchPlantCollision.java": "3e984c06d2a37f6f5fbfbad33336e759b0aa43f9e640c016312c7515dc5ae7df",
     "PatchPredictionSpeed.java": "19b3647a51f29fa5dfbbd890831f3ce49592ff0387c9b34307e5c91ae55ec8e9",
+    "PatchPzvrCockpitCapture.java": "d3fe21723d7250cdf537da5ba50d4c0d1cfeed6206312ea51ae20d1f989b11a3",
+    "PatchPzvrCockpitGrip.java": "849a28dfd59e9cfbb0060b6abe6665ec776db31ee0396c5f7644762721ccb175",
     "PatchRayLoadingDispose.java": "b4e78fbde12c757948d8cbab9622ab4fbf12e245d8f3ba45ba08037f5d39b99b",
     "PatchRayLoadingRequest.java": "575e8ed2d1c0bf1e7c91bae4352bd5f50485412ffd3a6b988662536e86cb747f",
     "PatchRayLoadingReuse.java": "6aef2a8346250ab1ea3a3fbacd6982340b588e0653861ff252c89595211ab134",
@@ -148,11 +150,12 @@
     "PatchViewpointGlass.java": "79924b9ddc0ddb74d73dc968c777d66293c0632b98f4e95218c8567a7dbea272",
     "PatchViewpointLandingLight.java": "4d86c0a2cdb0bbbb6044433909d5dc92f82f058b525ef86ab59f0c9dd5f55be3",
     "PilotRender.java": "cefc211d647043f5b75fcfb34753e44f8f9e8b4c07bea7f4b3b3a0d63c000b2d",
+    "PzvrCockpit.java": "81cd13a2bc711c7c6f006573c93445ff96e3f50ff07664d6a1a7fac2e951cf25",
     "RayLoadingPlan.java": "54006c9826ad07e8c751710c94f1d03a3bf499da48a0e6f65119fbb6c41707b5",
     "ServerAircraftRayLoading.java": "1e639b3e9dccd63b977e63ef80844ba08bcb3f88d5c8f7ced011d3394afd4e74",
     "ServerBombLoading.java": "0499b63b7190e562719b96b5d8360df4287e34d6da22b57b5eb70c522b275c0e",
     "VehicleTransport.java": "036639525be837237334ff4399ce5ad5a4610ee3ba4d9e3dc4f17f2278b14f2c",
     "WorldParticleRender.java": "d0cabf97abe7d99a770fe1eead04386c99dabe42edc5e9fec187567f48dcd085"
   },
-  "jarSha256": "b16ecea2af5725d8b778944b295553ed56fc3a957d10e2cbe278b15b731490f3"
+  "jarSha256": "1cf06cc2d16ca79dc073a8a9c40b3867e3c36cc1080fa4c062b47e1b8a56a9dc"
 }

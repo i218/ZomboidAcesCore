@@ -233,9 +233,23 @@ function R.tick()
     end
     local input=inputBlocked and {pitch=0,roll=0,yaw=0,throttleDelta=0,lift=0,
         brake=false,reverse=false,zero=false,throttleHeld=false} or VSC.Settings.input()
-    R.inputSource=input.gamepad and "gamepad" or "keyboard"
+    local vr=VSCReadPzvrFlightControls and VSCReadPzvrFlightControls(vehicle,
+        not inputBlocked and not R.bench and VrApi~=nil and VrApi.status~=nil and VrApi.status()=="VR_ACTIVE",R.throttle)
+    if vr then
+        if M.finite(vr.pitch) and M.finite(vr.roll) then
+            input.pitch=VSC.Settings.orient("pitch",M.clamp(vr.pitch,-1,1))
+            input.roll=VSC.Settings.orient("roll",M.clamp(vr.roll,-1,1))
+            input.vr=true
+        end
+        if M.finite(vr.throttle) and not input.zero then
+            input.throttleTarget=M.clamp(vr.throttle,0,1)
+            input.throttleDelta=0;input.throttleHeld=true;input.reverse=false;input.vr=true
+        end
+    end
+    R.inputSource=input.vr and "vr" or input.gamepad and "gamepad" or "keyboard"
     if R.autopilot and (body.grounded or math.abs(input.pitch)>0.01 or math.abs(input.roll)>0.01
-        or math.abs(input.yaw)>0.01 or input.throttleDelta~=0 or input.zero or input.brake) then R.autopilot=nil end
+        or math.abs(input.yaw)>0.01 or input.throttleDelta~=0 or input.zero or input.brake
+        or input.throttleTarget and math.abs(input.throttleTarget-R.throttle)>.01) then R.autopilot=nil end
     local wasParked=R.parkingBrake==true
     VSC.PilotControls.update(R,input,body,definition,dt,R.bench)
     if wasParked~=(R.parkingBrake==true) then
