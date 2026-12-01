@@ -6,7 +6,7 @@ require "VSC/AircraftStorageClient"
 require "VSC/AircraftCardReader"
 -- The same native radial widget also displays firearm reload options. Attach
 -- only inside the vehicle builder's call, after its stock slices are populated.
-VSC.AircraftRadialMenu=VSC.AircraftRadialMenu or {wrappers=setmetatable({}, {__mode="k"})}
+VSC.AircraftRadialMenu=VSC.AircraftRadialMenu or {}
 local S=VSC.AircraftRadialMenu
 function S.addEjection(menu,player,vehicle)
     local systems=VSC.AircraftSystems and VSC.AircraftSystems.get(vehicle)
@@ -102,28 +102,41 @@ function S.add(menu,player)
         print("[VSC] level-aircraft radial action added id="..tostring(vehicle:getId()))
     end
 end
-function S.install()
+local function stockPick(player)
+    if not player then return end
+    return player:getVehicle() or player:getUseableVehicle() or player:getNearVehicle()
+end
+
+local function install()
     local pick=ISVehicleMenu and ISVehicleMenu.getVehicleToInteractWith
-    if type(pick)=="function" and not S.wrappers[pick] then
-        local wrapped=function(player,...)
-            return pick(player,...) or VSC.AircraftStorage.nearbyPacked(player)
+    if type(pick)=="function" and not S.pickInstalled then
+        S.pickInstalled=true
+        ISVehicleMenu.getVehicleToInteractWith=function(player,...)
+            -- A compatibility hook can call the current global picker again.
+            if S.picking then return stockPick(player) end
+            S.picking=true
+            local ok,vehicle=pcall(pick,player,...)
+            S.picking=nil
+            if not ok then error(vehicle) end
+            return vehicle or VSC.AircraftStorage.nearbyPacked(player)
         end
-        S.wrappers[wrapped]=true;ISVehicleMenu.getVehicleToInteractWith=wrapped
     end
     local build=ISVehicleMenu and ISVehicleMenu.showRadialMenu
-    if type(build)=="function" and not S.wrappers[build] then
-        local wrapped=function(player,...)
-            local previous=S.buildPlayer;S.buildPlayer=player
+    if type(build)=="function" and not S.buildInstalled then
+        S.buildInstalled=true
+        ISVehicleMenu.showRadialMenu=function(player,...)
+            if S.buildPlayer then return end
+            S.buildPlayer=player
             local result={pcall(build,player,...)}
-            S.buildPlayer=previous
+            S.buildPlayer=nil
             if not result[1]then error(result[2])end
             return unpack(result,2,#result)
         end
-        S.wrappers[wrapped]=true;ISVehicleMenu.showRadialMenu=wrapped
     end
     local original=ISRadialMenu and ISRadialMenu.addToUIManager
-    if type(original)~="function" or S.wrappers[original] then return end
-    local wrapper=function(menu,...)
+    if type(original)~="function" or S.displayInstalled then return end
+    S.displayInstalled=true
+    ISRadialMenu.addToUIManager=function(menu,...)
         if S.buildPlayer then
             local ok,err=pcall(S.add,menu,S.buildPlayer)
             if not ok and S.lastError~=tostring(err) then
@@ -132,11 +145,8 @@ function S.install()
         end
         return original(menu,...)
     end
-    S.wrappers[wrapper]=true
-    ISRadialMenu.addToUIManager=wrapper
 end
-S.install()
-Events.OnGameStart.Add(S.install)
--- Recheck two function identities so a later menu mod can replace either builder.
--- Register this maintenance callback only once across a Lua reload.
-if not S.maintaining then S.maintaining=true;Events.OnTick.Add(function()S.install()end)end
+-- Later mods can wrap these functions in the usual way. Reinstalling atop
+-- their wrappers would put Core on both sides of the same chain.
+install()
+Events.OnGameStart.Add(install)

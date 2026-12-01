@@ -6,7 +6,7 @@ local S=VSC.AircraftSmoking
 local function install()
     S.install()
     local original=ISVehicleMenu.showRadialMenu
-    if S.wrapped[original] or type(IDNALCheckInventoryForCigarette)~='function' then return end
+    if S.radialInstalled or type(IDNALCheckInventoryForCigarette)~='function' then return end
     local function wrapped(player,...)
         if not S.vehicle(player) then return original(player,...) end
         local menu=getPlayerRadialMenu(player:getPlayerNum())
@@ -29,12 +29,14 @@ local function install()
         menu.addSlice,menu.addToUIManager=priorAdd,priorDisplay
         if not ok then error(result) end
         if requested and not wasVisible then
-            if VSC.AircraftRadialMenu then VSC.AircraftRadialMenu.add(menu) end
+            local radial=VSC.AircraftRadialMenu
+            if radial and not radial.buildPlayer then radial.add(menu,player) end
             display(menu)
         end
         return result
     end
-    ISVehicleMenu.showRadialMenu=wrapped;S.wrapped[wrapped]=true
+    S.radialInstalled=true
+    ISVehicleMenu.showRadialMenu=wrapped
 end
 
 local function checkInventory(playerIndex,context,items)
