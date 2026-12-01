@@ -71,23 +71,64 @@ local function restoreFields(target, fields, values)
     end
 end
 
+local function captureFluid(container)
+    if not container then return nil end
+    local contents = {}
+    local total = container:getAmount()
+    if total > 0 then
+        local fluids = Fluid.getAllFluids()
+        local recorded = 0
+        for i=0,fluids:size()-1 do
+            local fluid = fluids:get(i)
+            local amount = container:getSpecificFluidAmount(fluid)
+            if amount > 0 then
+                contents[fluid:getFluidTypeString()] = amount
+                recorded = recorded + amount
+            end
+        end
+        assert(math.abs(total-recorded)<.0001, "unregistered fluid in cargo")
+    end
+    return {capacity=container:getCapacity(), contents=contents}
+end
+
+local function restoreFluid(container, state)
+    if not state then return end
+    assert(container, "missing cargo fluid container")
+    container:Empty()
+    if container:getCapacity()~=state.capacity then container:setCapacity(state.capacity) end
+    for name, amount in pairs(state.contents) do
+        container:addFluid(assert(Fluid.Get(name), "missing cargo fluid "..name), amount)
+    end
+end
+
 local captureContainer, restoreContainer
-local function captureItem(item, depth)
+local function captureItem(item, depth, extendedItems)
     if not item then return false end
     assert(depth < 12, "cargo containers nested too deeply")
     local result = {
         kind=item:getFullType(), fields=captureFields(item,itemFields), data=clone(item:getModData(),0),
     }
     if item.isCustomName and item:isCustomName() then result.name=item:getName() end
-    if instanceof(item,"InventoryContainer") then result.items=captureContainer(item:getInventory(),depth+1) end
+    if extendedItems then
+        result.fluid=captureFluid(item:getFluidContainer())
+        if instanceof(item,"HandWeapon") then
+            local attachments=item:getAllWeaponParts()
+            result.attachments={}
+            for i=0,attachments:size()-1 do
+                local attachment=attachments:get(i)
+                result.attachments[attachment:getPartType()]=captureItem(attachment,depth+1,extendedItems)
+            end
+        end
+    end
+    if instanceof(item,"InventoryContainer") then result.items=captureContainer(item:getInventory(),depth+1,extendedItems) end
     return result
 end
 
-captureContainer = function(container, depth)
+captureContainer = function(container, depth, extendedItems)
     if not container then return false end
     local result = {capacity=container:getCapacity(), items={}}
     local list = container:getItems()
-    for i=0,list:size()-1 do result.items[i+1]=captureItem(list:get(i),depth) end
+    for i=0,list:size()-1 do result.items[i+1]=captureItem(list:get(i),depth,extendedItems) end
     return result
 end
 
@@ -95,6 +136,13 @@ local function restoreItem(state)
     if not state then return nil end
     local item = instanceItem(state.kind)
     assert(item and item:getFullType()==state.kind, "missing cargo item "..state.kind)
+    restoreFluid(item:getFluidContainer(),state.fluid)
+    if state.attachments then
+        item:clearAllWeaponParts()
+        for _, attachment in pairs(state.attachments) do
+            item:attachWeaponPart(restoreItem(attachment),true)
+        end
+    end
     restoreFields(item,itemFields,state.fields)
     if state.name then item:setName(state.name) end
     replaceData(item:getModData(),state.data)
@@ -122,6 +170,9 @@ local function reconcileItem(item,state)
     -- The native reader can put default display keys in a mod-data table.
     -- The portable snapshot also records whether those keys were absent.
     replaceData(item:getModData(),state.data)
+    for slot,attachment in pairs(state.attachments or {}) do
+        reconcileItem(item:getWeaponPart(slot),attachment)
+    end
     if state.items then reconcileContainer(item:getInventory(),state.items) end
 end
 
@@ -134,13 +185,13 @@ reconcileContainer=function(container,state)
     for i,item in ipairs(state.items) do reconcileItem(items:get(i-1),item) end
 end
 
-local function snapshot(v)
+local function snapshot(v, extendedItems)
     local state = {
         script=v:getScriptName(), skin=v:getSkinIndex(), rust=v:getRust(), keyId=v:getKeyId(),
         hue=v:getColorHue(), saturation=v:getColorSaturation(), color=v:getColorValue(),
         quality=v:getEngineQuality(), loudness=v:getEngineLoudness(), power=v:getEnginePower(),
         ignition=v:isKeysInIgnition(), door=v:isKeyIsOnDoor(), hotwired=v:isHotwired(),
-        broken=v:isHotwiredBroken(), key=captureItem(v:getCurrentKey(),0),
+        broken=v:isHotwiredBroken(), key=captureItem(v:getCurrentKey(),0,extendedItems),
         data=clone(v:getModData(),0), parts={},
     }
     for i=0,v:getPartCount()-1 do
@@ -148,8 +199,8 @@ local function snapshot(v)
         local door, window=part:getDoor(),part:getWindow()
         state.parts[part:getId()]={
             condition=part:getCondition(), amount=part:getContainerContentAmount(),
-            data=clone(part:getModData(),0), item=captureItem(part:getInventoryItem(),0),
-            container=captureContainer(part:getItemContainer(),0),
+            data=clone(part:getModData(),0), item=captureItem(part:getInventoryItem(),0,extendedItems),
+            container=captureContainer(part:getItemContainer(),0,extendedItems),
             door=door and {open=door:isOpen(),locked=door:isLocked()},
             window=window and {open=window:isOpen(),delta=window:getOpenDelta()},
         }
@@ -159,7 +210,7 @@ end
 
 function T.capture(vehicle)
     assert(not isClient(), "transport capture must run on the authority")
-    local state = {version=1, portable=snapshot(vehicle)}
+    local state = {version=2, portable=snapshot(vehicle,true)}
     if VSCCaptureVehicleTransport then
         state.native=assert(VSCCaptureVehicleTransport(vehicle),"native transport capture failed")
     end
@@ -167,7 +218,7 @@ function T.capture(vehicle)
 end
 
 function T.spawn(state, square, heading)
-    assert(not isClient() and state.version==1, "unsupported transport state")
+    assert(not isClient() and (state.version==1 or state.version==2), "unsupported transport state")
     local saved=state.portable
     if state.native and VSCSpawnVehicleTransport then
         return VSCSpawnVehicleTransport(state.native,saved.script,square,heading),true
@@ -178,7 +229,7 @@ function T.spawn(state, square, heading)
 end
 
 function T.restore(state, v, native)
-    assert(not isClient() and state.version==1, "unsupported transport state")
+    assert(not isClient() and (state.version==1 or state.version==2), "unsupported transport state")
     local saved=state.portable
     if native then
         replaceData(v:getModData(),saved.data)
@@ -240,7 +291,7 @@ function T.restore(state, v, native)
 end
 
 function T.verify(state,v,receiptKey)
-    local actual=snapshot(v)
+    local actual=snapshot(v,state.version==2)
     if receiptKey then actual.data[receiptKey]=state.portable.data[receiptKey] end
     -- Engine initialization assigns a default condition to parts that were
     -- never initialized. An absent part remains absent in either representation.

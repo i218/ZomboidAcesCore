@@ -117,7 +117,7 @@ function VSC.VehicleCargo.new(options)
             or vehicle:getVehicleTowing() or vehicle:getVehicleTowedBy()
             or (options.isAircraft(slot) and not parked(vehicle)) then return "unsafeAircraft" end
         for seat=0,vehicle:getMaxPassengers()-1 do
-            if vehicle:isSeatOccupied(seat) then return "unsafeAircraft" end
+            if vehicle:getCharacter(seat) then return "unsafeAircraft" end
         end
         local ok,state = pcall(VSC.VehicleTransport.capture,vehicle)
         if not ok then print(options.log.." cargo capture: "..tostring(state));return "error" end
