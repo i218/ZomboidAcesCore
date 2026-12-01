@@ -91,6 +91,7 @@
       "42/media/lua/client/VSC/StoreRelease.lua",
       "42/media/lua/client/VSC/VehicleMenuCompat.lua",
       "42/media/lua/client/VSC/W900AircraftGuard.lua",
+      "42/media/lua/client/VSC/WhereIsMyCarSymbols.lua",
       "42/media/lua/client/VSC/WalkingCollisionAdapter.lua",
       "42/media/lua/client/VSC/WaterAdapter.lua",
       "42/media/lua/client/VSC/WaterDeckClient.lua",
@@ -413,6 +414,7 @@
       "42/media/ui/VSC/Gear.png",
       "42/media/ui/VSC/GearDown.png",
       "42/media/ui/VSC/GearUp.png",
+      "42/media/ui/VSC/MapAircraft.png",
       "42/media/ui/VSCAircraftKeyTag.png",
       "42/media/ui/VSCMenuBackground/001.png",
       "42/media/ui/VSCMenuBackground/002.png",
@@ -683,6 +685,7 @@
       "common/java/vsc/render/ServerAircraftRayLoading.java",
       "common/java/vsc/render/ServerBombLoading.java",
       "common/java/vsc/render/WorldParticleRender.java",
+      "common/java/vsc/render/WhereIsMyCarSymbols.java",
       "common/render-build.json"
     ]
   }

@@ -152,7 +152,8 @@
     "ServerAircraftRayLoading.java": "1e639b3e9dccd63b977e63ef80844ba08bcb3f88d5c8f7ced011d3394afd4e74",
     "ServerBombLoading.java": "0499b63b7190e562719b96b5d8360df4287e34d6da22b57b5eb70c522b275c0e",
     "VehicleTransport.java": "036639525be837237334ff4399ce5ad5a4610ee3ba4d9e3dc4f17f2278b14f2c",
+    "WhereIsMyCarSymbols.java": "74d0677d26746ae6a625511cd8bade0a71a08714515e824fcd69e298d7b064fc",
     "WorldParticleRender.java": "d0cabf97abe7d99a770fe1eead04386c99dabe42edc5e9fec187567f48dcd085"
   },
-  "jarSha256": "c3d3318993b13093d3e2bae3e6ce3017d6b6d6ecc97a1a542c1529acfbea5e6b"
+  "jarSha256": "f327ec11cc25a0705cba92fb94ccc7a124672aa76bcc04d4fd453183ad164a8f"
 }
