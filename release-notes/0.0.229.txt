@@ -18,22 +18,3 @@ Run your startup checks, taxi out, build speed and bring the nose up. Pull the j
 [*][b]Keep the instruments within reach.[/b] Use the VR pointer on the pilot dashboard and its side panels. Check the aircraft's condition, start the engine or operate the landing gear from the dashboard.
 [*]The optional VR integration uses PZVR 0.2.1 and the Zombie Buddy support included with Core. Keyboard and gamepad controls remain available. Match Core versions across the server and clients in multiplayer.
 [/list]
-
-[h2]Mod ID[/h2]
-[list]
-[*]The Core Mod ID is now [b]ProjectAcesCore[/b]. In an existing save, enable Project Aces Core in the save's mod list. On a dedicated server, replace VehicleSystemsCore with ProjectAcesCore in Mods=.
-[*]Keep the existing Workshop item ID in WorkshopItems=. Core's in-game and sandbox settings carry over.
-[/list]
-
-[h2]Vehicle transport[/h2]
-[list]
-[*]Compatible road trailer and rail flatcar add-ons can use the same Core checks for loading and unloading vehicles.
-[*]A carrier reserves a vehicle while loading or placement is being verified. Another carrier cannot claim it during that operation.
-[*]Transport preserves vehicle identity and checks restored parts and cargo. With optional Zombie Buddy support, Core also verifies the native vehicle data and confirms the saved placement before releasing the cargo slot.
-[*]An aircraft unloaded by a compatible carrier starts with a fresh flight state at its destination.
-[/list]
-
-[h2]Documentation[/h2]
-[list]
-[*]Added a Core reference, an aircraft authoring guide, an API reference, and release checklists to the [url=https://github.com/i218/ZomboidAcesCore/wiki]GitHub Wiki[/url].
-[/list]
