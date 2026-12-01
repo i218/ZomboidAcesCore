@@ -1,10 +1,16 @@
 [h1]Project Aces Core — 0.0.228[/h1]
 
-[h2]PZVR cockpit controls[/h2]
+[h2]Flight sim thrills. Zomboid stakes.[/h2]
+[b]Ever wanted to bring the feeling of Microsoft Flight Simulator into Project Zomboid? Climb into the F-16 and find out what it feels like to be an ace in the middle of the apocalypse.[/b]
+
+Run your startup checks, taxi out, build speed and bring the nose up. Pull the jet into a bank over Knox County, watch the horizon roll across the canopy, then line up the runway and bring it home. A short flight can turn into an adventure when fuel, damage and the weather all have a say in how you land.
+
+[h2]Grab the controls in VR[/h2]
 [list]
-[*]Optional Zombie Buddy support connects the pilot dashboard to PZVR 0.2.1. The F-16's right-hand grip controls pitch and roll, and its left-hand grip controls dry thrust.
-[*]Letting go of the controls, losing tracking or leaving the pilot seat releases the grips. Existing flight controls remain available.
-[*]Multiplayer uses the existing pilot authority and synchronization. Use the same Core version on the server and clients.
+[*][b]Right hand on the stick.[/b] Move the F-16's stick to pitch and roll. Look out through the canopy as the aircraft responds.
+[*][b]Left hand on the throttle.[/b] Ease the lever forward for taxiing, climb power or a little more thrust on approach. The hand-operated throttle covers the range up to full dry power.
+[*][b]Keep the instruments within reach.[/b] Use the VR pointer on the pilot dashboard and its side panels. Check the aircraft's condition, start the engine or operate the landing gear from the dashboard.
+[*]The optional VR integration uses PZVR 0.2.1 and the Zombie Buddy support included with Core. Keyboard and gamepad controls remain available. Match Core versions across the server and clients in multiplayer.
 [/list]
 
 [h2]Mod ID[/h2]
