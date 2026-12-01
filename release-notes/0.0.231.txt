@@ -4,28 +4,3 @@
 [list]
 [*]With [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3576268735]Dude, Where Is My Car?[/url] and optional Zombie Buddy support, tracked Project Aces aircraft use a dedicated aircraft icon. Tracking, marker colour and pen/eraser rules work as usual.
 [/list]
-
-[h2]Real Water compatibility moves to its own add-on[/h2]
-[list]
-[*]If you use Real Water, enable [b]Project Aces - Real Water Aircraft Compatibility[/b] (`AcesRealWaterCompatibility`) alongside the current Core. The add-on also covers supported aircraft from other packs.
-[*]Project Aces still handles its own aircraft water contact, damage and buoyancy.
-[/list]
-
-[h2]Flight sim thrills. Zomboid stakes.[/h2]
-[b]Ever wanted to bring the feeling of Microsoft Flight Simulator into Project Zomboid? Climb into the F-16 and find out what it feels like to be an ace in the middle of the apocalypse.[/b]
-
-Run your startup checks, taxi out, build speed and bring the nose up. Pull the jet into a bank over Knox County, watch the horizon roll across the canopy, then line up the runway and bring it home. A short flight can turn into an adventure when fuel, damage and the weather all have a say in how you land.
-
-[h2]Grab the controls in VR[/h2]
-[list]
-[*][b]Right hand on the stick.[/b] Move the F-16's stick to pitch and roll. Look out through the canopy as the aircraft responds.
-[*][b]Left hand on the throttle.[/b] Ease the lever forward for taxiing, climb power or a little more thrust on approach. The hand-operated throttle covers the range up to full dry power.
-[*][b]Keep the instruments within reach.[/b] Use the VR pointer on the pilot dashboard and its side panels. Check the aircraft's condition, start the engine or operate the landing gear from the dashboard.
-[*]The optional VR integration uses PZVR 0.2.1 and the Zombie Buddy support included with Core. Keyboard and gamepad controls remain available. Match Core versions across the server and clients in multiplayer.
-[/list]
-
-[h2]Vehicle transport[/h2]
-[list]
-[*]Items on seats can travel with the vehicle. Passengers must get out before loading.
-[*]Stored vehicle cargo now retains the type and amount of liquids in bottles and fuel cans, including jet fuel in FTZ Helicopters. Fitted attachments stay with items in cargo.
-[/list]
