@@ -2,7 +2,7 @@
 
 [h2]Real Water compatibility moves to its own add-on[/h2]
 [list]
-[*]If you use Real Water, enable [b]Project Aces - Real Water Aircraft Compatibility[/b] (`AcesRealWaterAircraft`) alongside Core 0.0.229. The add-on also covers supported aircraft from other packs.
+[*]If you use Real Water, enable [b]Project Aces - Real Water Aircraft Compatibility[/b] (`AcesRealWaterCompatibility`) alongside Core 0.0.229. The add-on also covers supported aircraft from other packs.
 [*]Project Aces still handles its own aircraft water contact, damage and buoyancy.
 [/list]
 
