@@ -233,6 +233,7 @@ function R.tick()
     end
     local input=inputBlocked and {pitch=0,roll=0,yaw=0,throttleDelta=0,lift=0,
         brake=false,reverse=false,zero=false,throttleHeld=false} or VSC.Settings.input()
+    if not inputBlocked and not R.bench then VSC.Pedals.merge(input) end
     local vr=VSCReadPzvrFlightControls and VSCReadPzvrFlightControls(vehicle,
         not inputBlocked and not R.bench and VrApi~=nil and VrApi.status~=nil and VrApi.status()=="VR_ACTIVE",R.throttle)
     if vr then
@@ -246,7 +247,7 @@ function R.tick()
             input.throttleDelta=0;input.throttleHeld=true;input.reverse=false;input.vr=true
         end
     end
-    R.inputSource=input.vr and "vr" or input.gamepad and "gamepad" or "keyboard"
+    R.inputSource=input.vr and "vr" or input.pedals and "pedals" or input.gamepad and "gamepad" or "keyboard"
     if R.autopilot and (body.grounded or math.abs(input.pitch)>0.01 or math.abs(input.roll)>0.01
         or math.abs(input.yaw)>0.01 or input.throttleDelta~=0 or input.zero or input.brake
         or input.throttleTarget and math.abs(input.throttleTarget-R.throttle)>.01) then R.autopilot=nil end

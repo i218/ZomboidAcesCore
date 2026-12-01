@@ -90,6 +90,24 @@ function VSC.Ground.wheelForces(body,definition,velocity,angle)
     end
     return force,torque
 end
+
+local function toeBraking(body,g,gear,velocity,left,right,surface)
+    local force,moment=0,0
+    local contact=body.wheelContact
+    local steer=g.steeringProbe or 1
+    for i,point in ipairs(g.probes) do
+        if i~=steer and (not contact or not contact.probes or contact.probes[i]) then
+            local wheel=gear and gear.wheels and gear.wheels[i]
+            local demand=point.x>0 and left or point.x<0 and right or 0
+            local speed=velocity.z-body.rates.y*point.x
+            local share=wheel and wheel.loadShare or 1/math.max(1,#g.probes-1)
+            local decel=M.clamp(-speed*g.brakeGain,-g.brakeAcceleration,g.brakeAcceleration)
+            local drag=decel*body.mass*share*demand*surface
+            force=force+drag;moment=moment-point.x*drag
+        end
+    end
+    return force,moment
+end
 function VSC.Ground.solve(body,input,definition,localVelocity)
     local g=definition.ground
     local speed=localVelocity.z
@@ -116,5 +134,13 @@ function VSC.Ground.solve(body,input,definition,localVelocity)
         targetSpeed=-g.reverseSpeed*demand
         force.z=M.clamp((targetSpeed-speed)*g.reverseGain,-g.reverseAcceleration,g.reverseAcceleration)*body.mass*(body.engineFactor or 1)
     end
-    return force,contactTorque or acceleration*body.mass*definition.controls.inertiaPerKg.y,angle,desired,targetSpeed,g.wheelForces==true
+    local torque=contactTorque or acceleration*body.mass*definition.controls.inertiaPerKg.y
+    local left,right=input.toeBrakeLeft or 0,input.toeBrakeRight or 0
+    local pedalContact=false
+    if (left>0 or right>0) and not input.parking and (not input.brake or body.fullContact~=true) then
+        local drag,moment=toeBraking(body,g,definition.gear,localVelocity,left,right,brake)
+        force.z=force.z+drag;torque=torque+moment
+        pedalContact=moment~=0
+    end
+    return force,torque,angle,desired,targetSpeed,g.wheelForces==true or pedalContact
 end

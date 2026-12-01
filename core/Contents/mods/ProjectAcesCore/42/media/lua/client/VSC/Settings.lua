@@ -1,10 +1,12 @@
 require "PZAPI/ModOptions"
 require "VSC/Math"
 require "VSC/Gamepad"
+require "VSC/Pedals"
 VSC.Settings={}
 local S=VSC.Settings
-local options=PZAPI.ModOptions:create("VehicleSystemsCore","UI_VSC_Name")
-S.options=options
+local options=PZAPI.ModOptions:create("VehicleSystemsCore","UI_VSC_SettingsGeneral")
+local controls=PZAPI.ModOptions:create("VehicleSystemsCoreControls","UI_VSC_SettingsControls")
+S.options=controls
 options:addDescription("UI_VSC_SettingsDescription")
 local menuBrand=options:addTickBox("mainMenuBrand","UI_VSC_MainMenuBrand",true)
 function S.mainMenuBrand()return menuBrand:getValue()==true end
@@ -65,7 +67,7 @@ function S.dashboardStyle()
     local value=VSC.Math.number(dashboardStyle:getValue())
     return value and value==math.floor(value) and value>=1 and value<=4 and value or 1
 end
-options:addTitle("UI_VSC_Bindings")
+controls:addTitle("UI_VSC_Bindings")
 local bindings={
     {"parachute","UI_VSC_DeployParachute",0},
     {"gear","UI_VSC_GearBinding",0},
@@ -85,22 +87,26 @@ local bindings={
     {"groundBrake","UI_VSC_GroundBrake",Keyboard.KEY_NUMPAD5},
     {"groundReverse","UI_VSC_GroundReverse",0},
 }
-for _,binding in ipairs(bindings) do options:addKeyBind(binding[1],binding[2],binding[3]) end
-options:addTitle("UI_VSC_PadTitle")
-options:addTickBox("padEnabled","UI_VSC_PadEnabled",true,"UI_VSC_PadDescription")
-options:addSlider("padDeadZone","UI_VSC_PadDeadZone",.05,.35,.01,.12)
-local response=options:addComboBox("padResponse","UI_VSC_PadResponse")
+for _,binding in ipairs(bindings) do controls:addKeyBind(binding[1],binding[2],binding[3]) end
+controls:addTitle("UI_VSC_PadTitle")
+controls:addTickBox("padEnabled","UI_VSC_PadEnabled",true,"UI_VSC_PadDescription")
+controls:addSlider("padDeadZone","UI_VSC_PadDeadZone",.05,.35,.01,.12)
+local response=controls:addComboBox("padResponse","UI_VSC_PadResponse")
 for i,key in ipairs({"Linear","Gentle","Precise"}) do response:addItem("UI_VSC_Pad"..key,i==2) end
 local defaults={menu=6,brake=8,gear=1,level=1,view=7,fire=2,missile=3,nextTarget=5,weapon=4}
 local padNames={"UI_VSC_Unbound","UI_VSC_PadButtonA","UI_VSC_PadButtonB","UI_VSC_PadButtonX","UI_VSC_PadButtonY","UI_VSC_PadButtonL3","UI_VSC_PadButtonR3","UI_VSC_PadButtonDown","UI_VSC_PadButtonUp"}
 for _,action in ipairs({"menu","gear","level","view","brake","fire","missile","nextTarget","weapon"}) do
-    local option=options:addComboBox("pad_"..action,"UI_VSC_Pad_"..action)
+    local option=controls:addComboBox("pad_"..action,"UI_VSC_Pad_"..action)
     for i,name in ipairs(padNames) do option:addItem(name,i==defaults[action]) end
 end
-options:addTitle("UI_VSC_Inversion")
+controls:addTitle("UI_VSC_Inversion")
 for _,axis in ipairs({"pitch","roll","yaw","throttle"}) do
-    options:addTickBox("invert_"..axis,"UI_VSC_Invert_"..axis,false)
+    controls:addTickBox("invert_"..axis,"UI_VSC_Invert_"..axis,false)
 end
+-- The native loader looks in the dictionary, while the UI and save writer use data.
+-- Old section IDs still load their saved values. The next save writes the new page.
+for id,option in pairs(controls.dict) do options.dict[id]=option end
+VSC.Pedals.addOptions(controls)
 options:addTitle("UI_VSC_TelemetryTitle")
 local telemetry=options:addComboBox("telemetry","UI_VSC_TelemetryMode","UI_VSC_TelemetryTooltip")
 telemetry:addItem("UI_VSC_TelemetryOff",true)
@@ -122,7 +128,7 @@ function S.syncTelemetry()
     if VSC.FlightRecorder then VSC.FlightRecorder.configure(S.telemetryMode()) end
 end
 function S.key(id)
-    local option=options:getOption(id)
+    local option=controls:getOption(id)
     local key=option and VSC.Math.number(option:getValue())
     if key and key>=0 and key<=255 and key==math.floor(key) then return key end
     return 0
@@ -152,7 +158,7 @@ end
 local axisDirection={pitch=1,roll=-1,yaw=-1}
 function S.orient(axis,value)
     value=value*(axisDirection[axis] or 1)
-    if options:getOption("invert_"..axis):getValue()==true then value=-value end
+    if controls:getOption("invert_"..axis):getValue()==true then value=-value end
     return value
 end
 function S.axis(axis,positive,negative)
@@ -167,9 +173,9 @@ function S.input()
         throttleHeld=S.down("throttleUp") or S.down("throttleDown"),lift=0}
     return VSC.Gamepad and VSC.Gamepad.merge(input) or input
 end
-function S.padEnabled() return options:getOption("padEnabled"):getValue()==true end
+function S.padEnabled() return controls:getOption("padEnabled"):getValue()==true end
 function S.padButton(action)
-    local option=options:getOption("pad_"..action)
+    local option=controls:getOption("pad_"..action)
     local n=option and VSC.Math.number(option:getValue())
     return n and n==math.floor(n) and VSC.Gamepad.buttonNames[n] or "None"
 end
@@ -178,7 +184,7 @@ function S.padLabel(action)
     return ({None=getText("UI_VSC_Unbound"),LeftStick="L3",RightStick="R3"})[name] or name
 end
 function S.padConfig()
-    local dead=VSC.Math.number(options:getOption("padDeadZone"):getValue()) or .12
+    local dead=VSC.Math.number(controls:getOption("padDeadZone"):getValue()) or .12
     local n=VSC.Math.number(response:getValue())
     return {deadZone=VSC.Math.clamp(dead,.05,.35),power=({1,1.5,2})[n or 0] or 1.5}
 end
@@ -196,16 +202,16 @@ end
 -- Older releases saved the default A/menu binding. Free the cannon button
 -- without stealing any explicitly occupied alternative controller button.
 function S.reconcilePadBindings()
-    local weapon=options:getOption('pad_weapon');local gear=options:getOption('pad_gear')
+    local weapon=controls:getOption('pad_weapon');local gear=controls:getOption('pad_gear')
     -- Migrate the previous default, retaining explicitly remapped alternatives.
     if weapon:getValue()==9 then weapon:setValue(4)end
     if weapon:getValue()==4 and gear:getValue()==4 then gear:setValue(1)end
-    local missile=options:getOption('pad_missile');local brake=options:getOption('pad_brake')
+    local missile=controls:getOption('pad_missile');local brake=controls:getOption('pad_brake')
     if missile:getValue()~=1 and missile:getValue()==brake:getValue()then brake:setValue(8)end
-    local menu=options:getOption('pad_menu');local fire=options:getOption('pad_fire')
+    local menu=controls:getOption('pad_menu');local fire=controls:getOption('pad_fire')
     if menu:getValue()~=fire:getValue()or fire:getValue()==1 then return end
     local used={}
-    for _,id in ipairs({'gear','level','view','brake','fire'})do local option=options:getOption('pad_'..id);used[option:getValue()]=true end
+    for _,id in ipairs({'gear','level','view','brake','fire'})do local option=controls:getOption('pad_'..id);used[option:getValue()]=true end
     for _,candidate in ipairs({6,7})do if not used[candidate]then menu:setValue(candidate);return end end
     menu:setValue(1)
 end
@@ -214,15 +220,19 @@ function S.load()
     -- Older releases used R for launch. Preserve other custom bindings.
     if S.key('missile')==Keyboard.KEY_R and S.key('missile')==S.weaponRadialKey()
         and Keyboard.KEY_B~=S.weaponRadialKey() then
-        options:getOption('missile'):setValue(Keyboard.KEY_B)
+        controls:getOption('missile'):setValue(Keyboard.KEY_B)
     end
     S.reconcilePadBindings()
+    VSC.Pedals.refresh()
     telemetry:setValue(S.telemetryMode()+1) -- Invalid/old persistence fails closed.
     S.syncTelemetry()
 end
-function options:apply()
+function controls:apply()
     S.rawMismatchLogged=nil
     S.reconcilePadBindings()
+    VSC.Pedals.refresh()
+end
+function options:apply()
     S.syncTelemetry()
     if VSC.MainMenuBrand then VSC.MainMenuBrand.attach() end
     if VSC.MainMenuBuddyNotice then VSC.MainMenuBuddyNotice.attach() end

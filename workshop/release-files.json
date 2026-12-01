@@ -74,6 +74,7 @@
       "42/media/lua/client/VSC/OperatorManual.lua",
       "42/media/lua/client/VSC/ParkedExit.lua",
       "42/media/lua/client/VSC/ParkingAdapter.lua",
+      "42/media/lua/client/VSC/Pedals.lua",
       "42/media/lua/client/VSC/PassengerPodActions.lua",
       "42/media/lua/client/VSC/PhysicsAdapter.lua",
       "42/media/lua/client/VSC/PilotVisibility.lua",
@@ -687,6 +688,8 @@
       "common/java/vsc/render/WorldParticleRender.java",
       "common/java/vsc/render/PatchStockMenuAudio.java",
       "common/java/vsc/render/StockMenuAudio.java",
+      "common/java/vsc/render/FlightPedalAxes.java",
+      "common/java/vsc/render/PatchFlightPedalPoll.java",
       "common/java/vsc/render/WhereIsMyCarSymbols.java",
       "common/render-build.json"
     ]

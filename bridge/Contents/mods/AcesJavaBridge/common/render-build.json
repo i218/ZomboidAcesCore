@@ -41,6 +41,7 @@
     "CannonDecals.java": "06623e0b02c176f5e7811c618cd8c6a7bfdc10ffd1eca95966efc3eda724cb60",
     "CannonTracers.java": "14f121cbaa6a438e4fe17e5563d6d745b9064f195c743c1d4b8e59ad0880697c",
     "CannonView.java": "f8efa7046c2a33a44aa8e66c754d1d95fbdf661160b331c3fadc6b426faa67d2",
+    "FlightPedalAxes.java": "26444c56d98b101a588d65b11a2dcde51f40c22dcae32c0f52deb7074fcfbe8a",
     "InstrumentRender.java": "597c1e799733c44d7abac8c32f4d83cb5fd92b68f637c3b3bf14032aa82f0214",
     "IsoTerrainCache.java": "8326f18360458650c606ced946d401cab55deae46ce8c4dfcdb198a18f0275bc",
     "Main.java": "93fc58af78e194fd2e13f9e5aed91080811ea5fc92e7dc400e141e95e081952a",
@@ -110,6 +111,7 @@
     "PatchCockpitDirection.java": "49bf2da6aa59796f896e9b6be569f9239908061557b94dae616969af485f7efd",
     "PatchCockpitTextureFilter.java": "d212f70c96e1e5a7aac3bdc6c6ed1f7b5e2c4a9e5dda5f587551c5005bda8bc1",
     "PatchEye.java": "5d17f22c10f4a3a731ddabb1a824e8fad6015ec4fc417f6e241812fbc018a2f1",
+    "PatchFlightPedalPoll.java": "289c1e06f59f1fc324442bbfdcd78f42eb087e105fb0f0cdc1b095241418d828",
     "PatchGlassMesh.java": "500a66e8d31e633c090f62304eb57f160c2740725750b863cdee0e7224748563",
     "PatchGlassOrder.java": "ac3635fab1ba7b18caac6fbe233fb67b61529db2f5ad0f2a9c1c49b4dbe9aeca",
     "PatchHead.java": "9231e0c3aa1831042f753e4e2ba9c591e8840721f72e60ba5da81e6b3a20659e",
@@ -157,5 +159,5 @@
     "WhereIsMyCarSymbols.java": "74d0677d26746ae6a625511cd8bade0a71a08714515e824fcd69e298d7b064fc",
     "WorldParticleRender.java": "d0cabf97abe7d99a770fe1eead04386c99dabe42edc5e9fec187567f48dcd085"
   },
-  "jarSha256": "d8cbaad8e234cdd1dff2f4fe04e83ad11e8bd2062484322f4f66b6c8349241dc"
+  "jarSha256": "01a8eebe23516206d21199818175e9cf537218d8ec950248e8c2dbd52007cb7d"
 }
