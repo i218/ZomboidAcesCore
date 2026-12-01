@@ -30,6 +30,7 @@ function R.disarm(reason)
     R.streamingMomentum=nil;R.boundaryDamage=nil
     R.isometricFlight=nil
     VSC.PilotControls.reset(R)
+    VSC.FlightHardware.reset()
     R.autopilot=nil;R.visual=nil;R.result=nil;R.body=nil;R.flaperons=nil;R.lef=nil
     R.armed=false;R.approved=nil;R.pending={};R.previous=nil;R.throttle=0;R.status=reason or "DISARMED"
 end
@@ -168,6 +169,7 @@ function R.tick()
     -- In multiplayer these windows do not pause the world.
     local inputBlocked=VSC.Settings.inputBlocked()
     R.inputBlocked=inputBlocked
+    if inputBlocked then VSC.FlightHardware.reset() end
     if isClient() and not vehicle:isLocalPhysicSim() then VSC.FlightRecorder.note(vehicle,dt,time(),"WAITING FOR NATIVE AUTHORITY");R.disarm("WAITING FOR NATIVE AUTHORITY");return end
     if not R.armed then R.armed=true;R.lastRequest=-10000 end
     VSC.Mass.sync(vehicle)
@@ -233,7 +235,7 @@ function R.tick()
     end
     local input=inputBlocked and {pitch=0,roll=0,yaw=0,throttleDelta=0,lift=0,
         brake=false,reverse=false,zero=false,throttleHeld=false} or VSC.Settings.input()
-    if not inputBlocked and not R.bench then VSC.Pedals.merge(input) end
+    if not inputBlocked and not R.bench then VSC.FlightHardware.merge(input,player,R) end
     local vr=VSCReadPzvrFlightControls and VSCReadPzvrFlightControls(vehicle,
         not inputBlocked and not R.bench and VrApi~=nil and VrApi.status~=nil and VrApi.status()=="VR_ACTIVE",R.throttle)
     if vr then
@@ -247,7 +249,7 @@ function R.tick()
             input.throttleDelta=0;input.throttleHeld=true;input.reverse=false;input.vr=true
         end
     end
-    R.inputSource=input.vr and "vr" or input.pedals and "pedals" or input.gamepad and "gamepad" or "keyboard"
+    R.inputSource=input.vr and "vr" or input.flightstick and "flightstick" or input.pedals and "pedals" or input.gamepad and "gamepad" or "keyboard"
     if R.autopilot and (body.grounded or math.abs(input.pitch)>0.01 or math.abs(input.roll)>0.01
         or math.abs(input.yaw)>0.01 or input.throttleDelta~=0 or input.zero or input.brake
         or input.throttleTarget and math.abs(input.throttleTarget-R.throttle)>.01) then R.autopilot=nil end

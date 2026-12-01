@@ -74,7 +74,7 @@
       "42/media/lua/client/VSC/OperatorManual.lua",
       "42/media/lua/client/VSC/ParkedExit.lua",
       "42/media/lua/client/VSC/ParkingAdapter.lua",
-      "42/media/lua/client/VSC/Pedals.lua",
+      "42/media/lua/client/VSC/FlightHardware.lua",
       "42/media/lua/client/VSC/PassengerPodActions.lua",
       "42/media/lua/client/VSC/PhysicsAdapter.lua",
       "42/media/lua/client/VSC/PilotVisibility.lua",

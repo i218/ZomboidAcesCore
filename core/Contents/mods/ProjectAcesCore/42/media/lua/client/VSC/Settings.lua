@@ -1,7 +1,7 @@
 require "PZAPI/ModOptions"
 require "VSC/Math"
 require "VSC/Gamepad"
-require "VSC/Pedals"
+require "VSC/FlightHardware"
 VSC.Settings={}
 local S=VSC.Settings
 local options=PZAPI.ModOptions:create("VehicleSystemsCore","UI_VSC_SettingsGeneral")
@@ -106,7 +106,7 @@ end
 -- The native loader looks in the dictionary, while the UI and save writer use data.
 -- Old section IDs still load their saved values. The next save writes the new page.
 for id,option in pairs(controls.dict) do options.dict[id]=option end
-VSC.Pedals.addOptions(controls)
+VSC.FlightHardware.addOptions(controls)
 options:addTitle("UI_VSC_TelemetryTitle")
 local telemetry=options:addComboBox("telemetry","UI_VSC_TelemetryMode","UI_VSC_TelemetryTooltip")
 telemetry:addItem("UI_VSC_TelemetryOff",true)
@@ -223,14 +223,14 @@ function S.load()
         controls:getOption('missile'):setValue(Keyboard.KEY_B)
     end
     S.reconcilePadBindings()
-    VSC.Pedals.refresh()
+    VSC.FlightHardware.refresh()
     telemetry:setValue(S.telemetryMode()+1) -- Invalid/old persistence fails closed.
     S.syncTelemetry()
 end
 function controls:apply()
     S.rawMismatchLogged=nil
     S.reconcilePadBindings()
-    VSC.Pedals.refresh()
+    VSC.FlightHardware.refresh()
 end
 function options:apply()
     S.syncTelemetry()

@@ -10,7 +10,7 @@ import zombie.Lua.LuaManager;
 
 public final class FlightPedalAxes {
     private static final long FRESH_NS = 500_000_000L;
-    private record Device(String guid, String name, float[] axes) {}
+    private record Device(String guid, String name, float[] axes, byte[] buttons) {}
     private record Sample(long time, List<Device> devices) {}
     private static volatile long requested;
     private static volatile Sample sample;
@@ -25,7 +25,7 @@ public final class FlightPedalAxes {
             sample = new Sample(now, collect());
         } catch (RuntimeException | LinkageError failure) {
             sample = null;
-            AircraftRender.failure("flight pedal axes", failure);
+            AircraftRender.failure("flight controller input", failure);
         }
     }
 
@@ -41,7 +41,10 @@ public final class FlightPedalAxes {
             if (!seen.add(guid)) ambiguous.add(guid);
             float[] axes = new float[raw.remaining()];
             raw.get(axes);
-            devices.add(new Device(guid, GLFW.glfwGetJoystickName(id), axes));
+            var rawButtons = GLFW.glfwGetJoystickButtons(id);
+            byte[] buttons = new byte[rawButtons == null ? 0 : rawButtons.remaining()];
+            if (rawButtons != null) rawButtons.get(buttons);
+            devices.add(new Device(guid, GLFW.glfwGetJoystickName(id), axes, buttons));
         }
         devices.removeIf(d -> ambiguous.contains(d.guid));
         return devices;
@@ -60,6 +63,11 @@ public final class FlightPedalAxes {
             for (int i = 0; i < device.axes.length; i++) {
                 if (Float.isFinite(device.axes[i])) axes.rawset((double)(i + 1), (double)device.axes[i]);
             }
+            KahluaTable buttons = LuaManager.platform.newTable();
+            for (int i = 0; i < device.buttons.length; i++) {
+                if (device.buttons[i] == GLFW.GLFW_PRESS) buttons.rawset((double)(i + 1), true);
+            }
+            axes.rawset("buttons", buttons);
             result.rawset(device.guid, axes);
         }
         return result;
