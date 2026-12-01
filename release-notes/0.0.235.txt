@@ -1,0 +1,30 @@
+[h1]Project Aces Core — 0.0.235[/h1]
+
+[h2]USB flightsticks[/h2]
+[list]
+[*]Assign pitch, roll, twist and an absolute throttle lever with Zombie Buddy and Aces Java Bridge. Connected rudder pedals take priority over twist.
+[*]Assign flightstick buttons for gear, brake, Viewpoint camera, level and afterburner. Match the throttle lever to the current thrust to pick up control without a jump.
+[/list]
+
+[h2]USB rudder pedals[/h2]
+[list]
+[*]Assign rudder and both toe brakes independently. Differential braking acts on the loaded wheels during ground manoeuvres. If the device disconnects, the normal rudder bindings take over.
+[*]Mod settings now have separate General and Controls pages. Existing keyboard and gamepad bindings carry over.
+[/list]
+
+[h2]Keep your soundtrack[/h2]
+[list]
+[*]With Zombie Buddy support, the ACES theme mutes only the stock menu music and ambience. Menu clicks, music volume settings and other sound events keep their own levels.
+[*]ACES yields when an add-on changes the stock menu sound definition. Soundtrack add-ons can also claim menu audio while keeping the ACES visuals.
+[/list]
+
+[h2]Find your aircraft on the map[/h2]
+[list]
+[*]With [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3576268735]Dude, Where Is My Car?[/url] and optional Zombie Buddy support, tracked Project Aces aircraft use a dedicated aircraft icon. Tracking, marker colour and pen/eraser rules work as usual.
+[h2]Flight controls compatibility[/h2]
+[list]
+[*]Independent toe brakes now animate the matching cockpit pedal on aircraft that support it. The regular brake still moves both pedals.
+[*]The USB throttle lever yields to the explicit ground reverse command. Pilot-card hints point to the new Controls page.
+[/list]
+
+[/list]

@@ -21,7 +21,7 @@ function A.valid(t)
             if not M.finite(t[key]) or t[key]<-1 or t[key]>1 then return false end
         end
     end
-    for _,key in ipairs({"brake","parking","landing","lef","afterburner"}) do
+    for _,key in ipairs({"brake","parking","landing","lef","afterburner","toeBrakeLeft","toeBrakeRight"}) do
         if t[key]~=nil and (not M.finite(t[key]) or t[key]<0 or t[key]>1) then return false end
     end
     return t.airbrake>=0 and (t.throttle==nil or (M.finite(t.throttle) and t.throttle>=0 and t.throttle<=1))
@@ -42,6 +42,7 @@ function A.controls(input,result,definition)
     local lefProfile=definition.flight and definition.flight.lef
     local lef=result.lef
     return {lef=lef and lefProfile and M.clamp(lef.positionRad/lefProfile.maxRad,0,1) or nil,brake=input.brake and 1 or 0,parking=input.parking and 1 or 0,landing=result.flaperons and result.flaperons.landing and 1 or 0,
+        toeBrakeLeft=input.toeBrakeLeft,toeBrakeRight=input.toeBrakeRight,
         aileronRight=flap and flap.aileronRightRad and flap.aileronRightRad/profile.ailerons.maxDownRad,
         aileronLeft=flap and flap.aileronLeftRad and flap.aileronLeftRad/profile.ailerons.maxDownRad,
         flapRight=flap and flap.rightRad/profile.maxDownRad,flapLeft=flap and flap.leftRad/profile.maxDownRad,

@@ -90,6 +90,7 @@ local function validateVisuals(d)
             for _,step in ipairs(g.cockpit.steps) do
                 assert(step.kind=="rotate" or step.kind=="translate","invalid cockpit transform kind")
                 assert(type(step.input)=="string" and VSC.Math.finite(step.factor) and VSC.Math.finite(step.offset),"invalid cockpit channel")
+                assert(step.additionalInput==nil or type(step.additionalInput)=="string","invalid additional cockpit channel")
                 assert(VSC.Math.validVector(step.axis) and math.abs(VSC.Math.length(step.axis)-1)<1e-5,"invalid cockpit axis")
                 if step.kind=="rotate" then assert(VSC.Math.validVector(step.pivot),"invalid cockpit pivot") end
             end

@@ -63,7 +63,7 @@ function P.refresh()
 end
 
 local function throttle(input,position,runtime)
-    if position==nil or not runtime or runtime.parkingBrake or input.throttleHeld or input.zero then
+    if position==nil or not runtime or runtime.parkingBrake or input.throttleHeld or input.zero or input.reverse then
         leverSample,leverTarget=nil,nil
         return
     end
