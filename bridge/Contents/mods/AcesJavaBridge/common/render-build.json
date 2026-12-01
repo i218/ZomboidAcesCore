@@ -141,6 +141,7 @@
     "PatchSeatLevel.java": "8e478a1824f246789bbd93c9538d2d61f30514f4c8584c385d7f7bc23820c2d1",
     "PatchSeatTilt.java": "fbe763e89fa73c2675776daa169699c25ea214e249e84d9eba79152d0feed54f",
     "PatchServerBombLoading.java": "597abba261b3018b4ebceec5c37f3c4e1ce796445ae489fe3644a6ace7e221af",
+    "PatchStockMenuAudio.java": "885835b27983f4683c7cfdaa2c3ed71b9ba86decc7f4d2a298e1b001c185af5f",
     "PatchVehicleRender.java": "ff8b85ef594d0ed139562d0dd9d0251fa20dd962eee3f9389a1f82e73734ec09",
     "PatchViewpointAircraftLight.java": "9fd25ff0db8ced783b8612d9251b2770aa46b48bfe25359385c623c3197730fd",
     "PatchViewpointAircraftSpots.java": "2260789df96a69f1acfd782bf351e17618dfcbbd96fe9b3b50d7d7a44212fe05",
@@ -151,9 +152,10 @@
     "RayLoadingPlan.java": "54006c9826ad07e8c751710c94f1d03a3bf499da48a0e6f65119fbb6c41707b5",
     "ServerAircraftRayLoading.java": "1e639b3e9dccd63b977e63ef80844ba08bcb3f88d5c8f7ced011d3394afd4e74",
     "ServerBombLoading.java": "0499b63b7190e562719b96b5d8360df4287e34d6da22b57b5eb70c522b275c0e",
+    "StockMenuAudio.java": "7336b186e4417f2fad7daec7d90d4efc7923f9fe8503c6b1c263d303ff3a3809",
     "VehicleTransport.java": "036639525be837237334ff4399ce5ad5a4610ee3ba4d9e3dc4f17f2278b14f2c",
     "WhereIsMyCarSymbols.java": "74d0677d26746ae6a625511cd8bade0a71a08714515e824fcd69e298d7b064fc",
     "WorldParticleRender.java": "d0cabf97abe7d99a770fe1eead04386c99dabe42edc5e9fec187567f48dcd085"
   },
-  "jarSha256": "f327ec11cc25a0705cba92fb94ccc7a124672aa76bcc04d4fd453183ad164a8f"
+  "jarSha256": "d8cbaad8e234cdd1dff2f4fe04e83ad11e8bd2062484322f4f66b6c8349241dc"
 }

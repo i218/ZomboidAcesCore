@@ -168,7 +168,7 @@
   "UI_VSC_FlareSafety_risk": "FLARE FIRE RISK",
   "UI_VSC_FlareSafety_unknown": "FLARE SAFE: UNKNOWN",
   "UI_VSC_AudioTitle": "Aircraft audio",
-  "UI_VSC_MuteMenuBackground": "Mute music and background sounds with the ACES menu theme",
+  "UI_VSC_MuteMenuBackground": "Mute stock menu music and ambience with the ACES theme (Zombie Buddy)",
   "UI_VSC_EngineVolume": "Engine volume (%%)",
   "UI_VSC_WindVolume": "Airflow and buffet volume (%%)",
   "UI_VSC_EffectsVolume": "Aircraft mechanism volume (%%)",

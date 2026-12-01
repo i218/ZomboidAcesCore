@@ -4,62 +4,31 @@ VSC=VSC or {}
 local F=VSC.MenuBackgroundFrames
 local B={textures={}}
 VSC.MenuBackground=B
--- MusicCombined includes the native room/weather background. Select its Loading
--- state while drawing our menu; leave SFX and UI controls untouched.
-local channels={'Music','Sound'}
 local lease=VSC.MenuAudioLease
-function B.restoreMenuState(keepNativeState)
- local manager=B.musicStateOwner
- B.musicStateOwner=nil
- local main=MainScreen and MainScreen.instance
- -- SoundManager has a public setter. FMODParameterList fields are private to Lua.
- -- Once gameplay takes over, restore the volume and leave the engine's state alone.
- if manager and not keepNativeState and main and not main.inGame then
-  manager:setMusicState('MainMenu')
+local audioOwners={}
+local ownerCount=0
+function B.audio(muted)
+ if VSCSetStockMenuAudioMuted then
+  VSCSetStockMenuAudioMuted(muted and ownerCount==0)
  end
 end
+
+-- An audio add-on can claim the menu before it starts a track and release it
+-- once playback ends. Core keeps its visuals regardless of the owner.
+function B.setMusicOwner(modId,active)
+ if type(modId)~='string' or modId=='' then return false end
+ active=active==true
+ if active==(audioOwners[modId]==true) then return true end
+ audioOwners[modId]=active and true or nil
+ ownerCount=ownerCount+(active and 1 or -1)
+ if active then B.audio(false) end
+ return true
+end
+
 local function optionVolume(name)
  local core=getCore()
  local getter=core['getOption'..name..'Volume']
  return getter and getter(core)/10 or nil
-end
-function B.audio(muted,keepNativeState)
- local manager=getSoundManager and getSoundManager()
- if muted and not manager then return end
- -- Restore the manager we actually muted, never transfer stale settings to a new world.
- if B.audioManager and (not muted or B.audioManager~=manager) then
-  local owned=B.audioManager
-  for _,name in ipairs(channels)do
-   local saved=B.volumes[name]
-   local option=optionVolume(name)
-   if option~=nil and option~=B.optionVolumes[name]then saved=option end
-   if (name=='Music' or B.legacyVolumeMute) and owned['get'..name..'Volume'](owned)==0 then owned['set'..name..'Volume'](owned,saved) end
-  end
-  if B.legacyVolumeMute and owned:isUiSoundMuted() then owned:setUiSoundMuted(B.uiMuted==true) end
-  B.legacyVolumeMute=nil
-  B.volumes=nil;B.optionVolumes=nil;B.uiMuted=nil;B.audioManager=nil
-  lease.clear()
- end
- if muted then
-  local acquiring=B.audioManager~=manager
-  B.audioManager=manager
-  B.volumes=B.volumes or {}
-  B.optionVolumes=B.optionVolumes or {}
-  if B.uiMuted==nil then B.uiMuted=manager:isUiSoundMuted() end
-  for _,name in ipairs(channels)do
-   local value=manager['get'..name..'Volume'](manager)
-   local option=optionVolume(name)
-   -- Track volume edits made in options while the background is visible.
-   if B.volumes[name]==nil or value~=0 then B.volumes[name]=value end
-   if option~=nil and B.optionVolumes[name]~=nil and option~=B.optionVolumes[name]then B.volumes[name]=option end
-   B.optionVolumes[name]=option
-  end
-  if not lease.save(manager,B.volumes,B.optionVolumes,B.uiMuted) then B.audio(false);B.restoreMenuState();return end
-  if acquiring or B.musicStateOwner~=manager then manager:setMusicState('Loading');B.musicStateOwner=manager end
-  if manager:getMusicVolume()~=0 then manager:setMusicVolume(0) end
- else
-  B.restoreMenuState(keepNativeState)
- end
 end
 
 function B.frame(elapsed)
@@ -112,8 +81,8 @@ function B.draw(main)
  main:drawRect(0,0,width,height,.22,0,0,0)
 end
 
-function B.close(keepNativeState)
- B.audio(false,keepNativeState)
+function B.close()
+ B.audio(false)
  B.started=nil;B.lastReady=nil;B.frameRequests=nil
  -- The engine owns shared textures; never destroy objects still used by its render queue.
  B.textures={}
@@ -121,21 +90,30 @@ end
 
 -- Rendering stops when menus are hidden; audio restoration must not depend on another draw.
 function B.guardAudio()
- if not B.audioManager then return end
  local main=MainScreen and MainScreen.instance
  if not main or main.inGame or not main:getIsVisible() or not VSC.Settings.mainMenuBrand()
   or not VSC.Settings.muteMenuBackground() then B.audio(false) end
 end
 if Events.OnFETick then Events.OnFETick.Add(B.guardAudio) end
 if Events.OnPreMapLoad then Events.OnPreMapLoad.Add(B.close) end
-if Events.OnCreatePlayer then Events.OnCreatePlayer.Add(function()B.close(true)end) end
+if Events.OnCreatePlayer then Events.OnCreatePlayer.Add(B.close) end
 
 -- Recover a lease left by the previous Lua environment before any new menu draw.
 local manager=getSoundManager and getSoundManager()
 local recovered=lease.read(manager)
 if recovered then
- B.audioManager=manager;B.volumes=recovered.volumes;B.optionVolumes=recovered.options;B.uiMuted=recovered.ui;B.legacyVolumeMute=recovered.legacy
- if not recovered.legacy then B.musicStateOwner=manager end
- B.audio(false)
+ for _,name in ipairs({'Music','Sound'})do
+  local saved=recovered.volumes[name]
+  local option=optionVolume(name)
+  if option~=nil and option~=recovered.options[name] then saved=option end
+  if (name=='Music' or recovered.legacy) and manager['get'..name..'Volume'](manager)==0 then
+   manager['set'..name..'Volume'](manager,saved)
+  end
+ end
+ if recovered.legacy and manager:isUiSoundMuted() then manager:setUiSoundMuted(recovered.ui) end
+ local main=MainScreen and MainScreen.instance
+ if not recovered.legacy and main and not main.inGame
+  and (not VSCIsStockMenuMusic or VSCIsStockMenuMusic()) then manager:setMusicState('MainMenu') end
+ lease.clear()
  print('[VSC] menu audio restored after Lua reload')
 end

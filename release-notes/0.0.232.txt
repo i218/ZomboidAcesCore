@@ -1,0 +1,12 @@
+[h1]Project Aces Core — 0.0.232[/h1]
+
+[h2]Keep your soundtrack[/h2]
+[list]
+[*]With Zombie Buddy support, the ACES theme mutes only the stock menu music and ambience. Menu clicks, music volume settings and other sound events keep their own levels.
+[*]ACES yields when an add-on changes the stock menu sound definition. Soundtrack add-ons can also claim menu audio while keeping the ACES visuals.
+[/list]
+
+[h2]Find your aircraft on the map[/h2]
+[list]
+[*]With [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3576268735]Dude, Where Is My Car?[/url] and optional Zombie Buddy support, tracked Project Aces aircraft use a dedicated aircraft icon. Tracking, marker colour and pen/eraser rules work as usual.
+[/list]

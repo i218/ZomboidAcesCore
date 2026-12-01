@@ -19,12 +19,7 @@ local function write(text)
  elseif not L.warned then L.warned=true;print('[VSC] menu audio journal unavailable; leaving sound enabled') end
  return ok
 end
--- Native SoundManager survives ResetLua; Lua globals and cleanup callbacks do not.
--- Record ownership BEFORE muting so the next Lua environment can release it.
-function L.save(manager,volumes,options,ui)
- return write(table.concat({'ACES_AUDIO_2',tostring(manager),tostring(volumes.Sound),tostring(volumes.Music),
-  tostring(options.Sound),tostring(options.Music),ui and '1' or '0'},'\n')..'\n')
-end
+-- Recover a volume lease left by a Core version that muted the global channel.
 function L.clear()return write('RELEASED\n')end
 function L.read(manager)
  if not manager or not getFileReader then return end

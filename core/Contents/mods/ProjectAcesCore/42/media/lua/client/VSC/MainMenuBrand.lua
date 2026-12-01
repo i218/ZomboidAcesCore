@@ -50,11 +50,11 @@ function Panel:prerender()
     self:drawTextureAllPoint(self.texture,ax,ay+iw*sine,ax+iw*cosine,ay,
         ax+w,ay+ih*cosine,ax+ih*sine,ay+h,1,1,1,alpha)
 end
-function B.close(keepNativeState)
+function B.close()
  if B.owner and B.wrapper and B.owner.prerender==B.wrapper then B.owner.prerender=B.originalPrerender end
     if B.panel and B.owner then B.owner:removeChild(B.panel) end
  B.panel=nil;B.owner=nil;B.wrapper=nil;B.originalPrerender=nil
- VSC.MenuBackground.close(keepNativeState)
+ VSC.MenuBackground.close()
 end
 function B.attach()
     local main=MainScreen and MainScreen.instance
@@ -74,4 +74,4 @@ function B.attach()
  main:addChild(p);B.panel=p
 end
 Events.OnMainMenuEnter.Add(B.attach)
-Events.OnGameStart.Add(function()B.close(true)end)
+Events.OnGameStart.Add(B.close)

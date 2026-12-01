@@ -168,7 +168,7 @@
   "UI_VSC_FlareSafety_risk": "干扰弹起火风险",
   "UI_VSC_FlareSafety_unknown": "干扰弹安全：未知",
   "UI_VSC_AudioTitle": "飞机音效",
-  "UI_VSC_MuteMenuBackground": "使用 ACES 主菜单主题时静音音乐和环境音",
+  "UI_VSC_MuteMenuBackground": "使用 ACES 主菜单主题时静音原版音乐和环境音（Zombie Buddy）",
   "UI_VSC_EngineVolume": "发动机音量（%%）",
   "UI_VSC_WindVolume": "气流和抖振音量（%%）",
   "UI_VSC_EffectsVolume": "飞机机构音量（%%）",

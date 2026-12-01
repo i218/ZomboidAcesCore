@@ -168,7 +168,7 @@
   "UI_VSC_FlareSafety_risk": "ОПАСНОСТЬ ПОЖАРА",
   "UI_VSC_FlareSafety_unknown": "FLARE SAFE: НЕТ ДАННЫХ",
   "UI_VSC_AudioTitle": "Звуки авиации",
-  "UI_VSC_MuteMenuBackground": "Глушить музыку и фоновые звуки в меню с фоном ACES",
+  "UI_VSC_MuteMenuBackground": "Глушить штатную музыку и фоновые звуки меню ACES (Zombie Buddy)",
   "UI_VSC_EngineVolume": "Громкость двигателя (%%)",
   "UI_VSC_WindVolume": "Громкость потока и бафтинга (%%)",
   "UI_VSC_EffectsVolume": "Громкость механизмов самолёта (%%)",
