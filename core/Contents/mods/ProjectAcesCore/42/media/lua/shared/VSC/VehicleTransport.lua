@@ -228,6 +228,27 @@ function T.spawn(state, square, heading)
     end)
 end
 
+-- Installing the saved item can show every model declared on a part.
+-- DAMN-managed fluid items select their own model through the registered updater.
+local function syncMountedFluidModels(v, parts)
+    local registry=DAMN and DAMN.Parts and DAMN.Parts.loadedByVehicleScript
+    local managed=registry and registry[v:getScriptName()]
+    if not managed then return end
+    for id,row in pairs(parts) do
+        if row.item and row.item.fluid then
+            local part=v:getPartById(id)
+            local init=part:getLuaFunction("init")
+            if init then
+                local namespace,name=init:match("^([%w_]+)%.Init%.([%w_]+)$")
+                if name and _G[namespace]==managed.rootNS and managed.parts[name] then
+                    local update=managed.rootNS[name]
+                    if type(update)=="function" then update(v,part) end
+                end
+            end
+        end
+    end
+end
+
 function T.restore(state, v, native)
     assert(not isClient() and (state.version==1 or state.version==2), "unsupported transport state")
     local saved=state.portable
@@ -285,6 +306,7 @@ function T.restore(state, v, native)
         v:transmitEngine()
         v:transmitColorHSV()
     end
+    syncMountedFluidModels(v,saved.parts)
     v:transmitAlarmed()
     v:transmitModData()
     return T.verify(state,v)
