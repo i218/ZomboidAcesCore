@@ -11,6 +11,18 @@ function C.context(player)
     if not v or v:getDriver()~=player or not VSC.Registry.get(v) then return end
     return v
 end
+-- The stock key binding and radial both reach this callback. For aircraft,
+-- a shutdown should go to the server even when another timed action is queued.
+local vanillaShutOff=ISVehicleMenu.onShutOff
+function ISVehicleMenu.onShutOff(player,...)
+    local v=C.context(player)
+    if not v then return vanillaShutOff(player,...) end
+    if isClient() then
+        sendClientCommand(player,"VSC","engineStop",{vehicleId=v:getId()})
+    else
+        v:shutOff()
+    end
+end
 function C.read(player)
     local v=C.context(player);if not v then return {} end
     local item=v:getCurrentKey()
@@ -24,7 +36,7 @@ function C.toggle(player)
     local s=C.read(player);local v=s.vehicle
     if not v then return false end
     if s.inserted and (s.running or s.busy) then
-        if isClient() then ISVehicleMenu.onShutOff(player) else v:shutOff() end
+        ISVehicleMenu.onShutOff(player)
     elseif s.busy then return false end
     if not s.inserted and not s.available then return false end
     if not s.inserted and not VSC.VehicleKeys.prepare(player,v) then return false end
