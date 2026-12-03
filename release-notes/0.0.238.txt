@@ -1,0 +1,4 @@
+[h1]Project Aces Core — 0.0.238[/h1]
+[list]
+[*]Fixed a Lua error during engine checks for unloaded aircraft. Fuel checks continue to work when the game simulates the aircraft outside loaded chunks. Packed aircraft remain blocked from starting.
+[/list]

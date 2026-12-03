@@ -12,7 +12,9 @@ function S.register(script,profiles)
 end
 
 function S.mode(vehicle)
-    return vehicle and S.profiles[vehicle:getScriptName()] and vehicle:getModData().VSCAircraftStorage or nil
+    -- The engine also runs fuel checks on unloaded VirtualVehicle objects.
+    if not vehicle or not vehicle.getModData or not S.profiles[vehicle:getScriptName()] then return end
+    return vehicle:getModData().VSCAircraftStorage
 end
 
 -- Shared with third-party carriers that draw a stored aircraft from a manifest.
