@@ -1,4 +1,5 @@
 {
+  "UI_VSC_AcesSpawnHelp": "acesspawn list | acesspawn <脚本> [x,y,z 或玩家]",
   "UI_VSC_AircraftUnpack": "解除飞机封存",
   "UI_VSC_AircraftPack": "准备运输飞机",
   "UI_VSC_W900AircraftBlocked": "W900 运车拖车无法装载飞机。",

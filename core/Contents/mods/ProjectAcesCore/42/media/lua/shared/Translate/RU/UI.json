@@ -1,4 +1,5 @@
 {
+  "UI_VSC_AcesSpawnHelp": "acesspawn list | acesspawn <скрипт> [x,y,z или игрок]",
   "UI_VSC_AircraftUnpack": "Распаковать самолёт",
   "UI_VSC_AircraftPack": "Подготовить самолёт к перевозке",
   "UI_VSC_W900AircraftBlocked": "Автовоз W900 не предназначен для перевозки самолётов.",

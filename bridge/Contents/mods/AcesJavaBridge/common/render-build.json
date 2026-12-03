@@ -3,6 +3,7 @@
   "javaRelease": 17,
   "sourceHashNormalization": "LF",
   "sources": {
+    "AcesSpawnCommand.java": "3d87ba9d60d635f08a129a6061787a1afb296e37ef965aa464bfcce439b68c4e",
     "AircraftCabin.java": "16652dd3e8fadf7c90cf836c9ced10c121dde0787c75d7740747970684efb3bc",
     "AircraftCameraFrame.java": "d872d836c85ed942ae7c8be689f24570bbb25429fc3499ccfcf4c12c0c4af0c2",
     "AircraftCameraInput.java": "7c80d22b277409f1ab12ff81ca713bb3e63ac03305977481b58d65d7d6ca3225",
@@ -46,6 +47,7 @@
     "IsoTerrainCache.java": "8326f18360458650c606ced946d401cab55deae46ce8c4dfcdb198a18f0275bc",
     "Main.java": "93fc58af78e194fd2e13f9e5aed91080811ea5fc92e7dc400e141e95e081952a",
     "OrdnanceLoading.java": "4dd5067424d446b41d109d097a6b81c2d6b9d56df14a603cea2e4a0fd2099cd6",
+    "PatchAcesSpawnCommand.java": "99ea3f3d215429ca49f40f1c46abcb7ec273c0506df4e43d60b32731a8acfceb",
     "PatchAircraftAmbient.java": "fc78651bd6257a576f19d91c372b6732c58285cbce18582a3078ff8bdb605872",
     "PatchAircraftBallisticTarget.java": "8bb138473321a2bbc63c32d285679739fd1f8e8af832d125756e2b0591815b0f",
     "PatchAircraftCargoCapacity.java": "dd999a64a9c06a723e2671ba4c5e94d0e7b1639622b8f7372e3c7f63aa5a20fb",
@@ -159,5 +161,5 @@
     "WhereIsMyCarSymbols.java": "74d0677d26746ae6a625511cd8bade0a71a08714515e824fcd69e298d7b064fc",
     "WorldParticleRender.java": "d0cabf97abe7d99a770fe1eead04386c99dabe42edc5e9fec187567f48dcd085"
   },
-  "jarSha256": "f87af5b5f19b4524a22e91b257f5f0fb2cbeb727dec4ce71d0a2e02b97b94708"
+  "jarSha256": "2a51b12d963d5a175e98694161bfa81597140b3b7af1d33a01ec8efaabcd1bfb"
 }

@@ -1,0 +1,5 @@
+[h1]Project Aces Core — 0.0.239[/h1]
+[list]
+[*]Added acesspawn for registered vehicles, including the ammunition trailer. Use it in the dedicated server console, via RCON or in multiplayer chat with the same permission as addvehicle. Solo debug Lua can spawn the same registered vehicles.
+[*]Fixed a Lua error during engine checks for unloaded aircraft. Fuel checks continue to work when the game simulates the aircraft outside loaded chunks. Packed aircraft remain blocked from starting.
+[/list]

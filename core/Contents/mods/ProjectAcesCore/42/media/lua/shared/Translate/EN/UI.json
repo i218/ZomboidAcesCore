@@ -1,4 +1,5 @@
 {
+  "UI_VSC_AcesSpawnHelp": "acesspawn list | acesspawn <script> [x,y,z or player]",
   "UI_VSC_AircraftUnpack": "Unpack aircraft",
   "UI_VSC_AircraftPack": "Prepare aircraft for transport",
   "UI_VSC_W900AircraftBlocked": "The W900 car trailer cannot carry aircraft.",

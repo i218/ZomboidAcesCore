@@ -1,15 +1,18 @@
 VSC = VSC or {}
+require "VSC/Registry"
 -- Native trailer and native item containers own movement, persistence and item
 -- replication. This module only filters the two cradles and presents their cargo.
 VSC.GroundCart={records=setmetatable({},{__mode='k'}),nextUpdate=0}
 local C=VSC.GroundCart
+C.script='Base.TrailerVSCAmmo'
+VSC.Registry.registerTransport(C.script)
 C.loads={}
 local loads=C.loads
 function C.register(kind,model)
     assert(type(kind)=="string" and type(model)=="string")
     loads[kind]=model;C.dirty()
 end
-function C.ours(v)return v and v:getScriptName()=='Base.TrailerVSCAmmo' end
+function C.ours(v)return v and v:getScriptName()==C.script end
 function C.accept(container,item)
     if not item or not loads[item:getFullType()] then return false end
     local items=container:getItems()

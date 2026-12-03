@@ -1,6 +1,10 @@
 require "VSC/Math"
 require "VSC/Mods"
-VSC.Registry={vehicles={}}
+VSC.Registry={vehicles={},spawnScripts={}}
+function VSC.Registry.registerTransport(script)
+    assert(type(script)=="string" and script:match("^[%w_]+%.[%w_.-]+$"),"invalid transport script")
+    VSC.Registry.spawnScripts[script]=true
+end
 -- Debug compilation tracks every declared loop local, even after its scope ends.
 -- Keep each validation function below the installed compiler debug-local limit.
 local function validateFlight(d)
@@ -340,6 +344,7 @@ function VSC.Registry.register(d)
     validateControls(d)
     validateWeapons(d)
     validateSmoke(d)
+    VSC.Registry.registerTransport(d.script)
     VSC.Registry.vehicles[d.script]=d
 end
 function VSC.Registry.get(v) return v and VSC.Registry.vehicles[tostring(v:getScriptName())] end
