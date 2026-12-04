@@ -20,14 +20,21 @@ function I.menu(context,player)
     if not I.aircraft(v) then return end
     local root=context:addOption(getText("UI_VSC_Identification"),nil,nil)
     local sub=VSC.MenuModel.submenu(context);context:addSubMenu(root,sub)
-    local code=I.code(v)
-    local edit=sub:addOption(getText("UI_VSC_IdentificationCode",code~="" and code or getText("UI_VSC_IdentificationOff")),player,I.prompt)
+    local function codeLabel()
+        local code=I.code(v)
+        return getText("UI_VSC_IdentificationCode",code~="" and code or getText("UI_VSC_IdentificationOff"))
+    end
+    local edit=sub:addOption(codeLabel(),player,I.prompt)
+    edit.liveLabel=codeLabel
     edit.notAvailable=not I.allowed(player,v)
     local info=sub:addOption(getText("UI_VSC_IdentificationScope"),nil,nil);info.notAvailable=true
     local contacts=I.contacts(v)
     if #contacts==0 then local row=sub:addOption(getText("UI_VSC_IdentificationEmpty"),nil,nil);row.notAvailable=true end
     for _,contact in ipairs(contacts)do
-        local relation=getText(contact.relation=="friendly" and "UI_VSC_IdentificationFriendly" or "UI_VSC_IdentificationUnknown")
-        local row=sub:addOption(getText("UI_VSC_IdentificationContact",tostring(contact.id),relation),nil,nil);row.notAvailable=true
+        local function contactLabel()
+            local relation=getText(I.classify(v,contact.vehicle)=="friendly" and "UI_VSC_IdentificationFriendly" or "UI_VSC_IdentificationUnknown")
+            return getText("UI_VSC_IdentificationContact",tostring(contact.id),relation)
+        end
+        local row=sub:addOption(contactLabel(),nil,nil);row.notAvailable=true;row.liveLabel=contactLabel
     end
 end

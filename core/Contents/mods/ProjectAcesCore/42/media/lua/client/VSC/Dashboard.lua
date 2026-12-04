@@ -306,7 +306,8 @@ function Drawer:render()
         if D.state.expanded[group.key] then for _,part in ipairs(group.parts) do lines[#lines+1]={part=part} end end
     end
     self.maxOffset=math.max(0,#lines*row-(self.height-row));self.offset=math.min(self.offset or 0,self.maxOffset)
-    self:drawRect(0,0,self.width,self.height,1,.025,.045,.06);self:drawRectBorder(0,0,self.width,self.height,1,.2,.43,.48)
+    local opacity=VSC.Settings.dashboardDrawerOpacity()
+    self:drawRect(0,0,self.width,self.height,opacity,.025,.045,.06);self:drawRectBorder(0,0,self.width,self.height,1,.2,.43,.48)
     self:drawRect(0,0,self.width,2*(self.scale or 1),1,.28,.72,.79)
     self:drawRect(1,row-1,self.width-2,1,1,.2,.43,.48)
     text(self,tr('Condition'),7,2);D.triangle(self,self.width-15,9,true)
@@ -315,7 +316,7 @@ function Drawer:render()
         local y=row+(n-1)*row-self.offset
         if y+row>row and y<self.height then
             local group=entry.group;local value=group and group.condition or entry.part and entry.part.condition
-            self:drawRect(1,y,self.width-2,row,1,group and .06 or n%2==0 and .035 or .025,group and .12 or n%2==0 and .065 or .045,group and .15 or n%2==0 and .085 or .06)
+            self:drawRect(1,y,self.width-2,row,opacity*.25,group and .06 or n%2==0 and .035 or .025,group and .12 or n%2==0 and .065 or .045,group and .15 or n%2==0 and .085 or .06)
             self:drawRect(5,y+row-1,self.width-10,1,1,.12,.23,.28)
             if group then self:drawRect(1,y,self.width-2,2,1,.2,.4,.46)end
             local missing=entry.part and entry.part.missing
@@ -348,7 +349,8 @@ function MenuDrawer:measure()
     local layout={};local y=self.rowHeight;local width=self.width-36;local tm=getTextManager()
     for index,entry in ipairs(self:rows())do
         local lines={};local current=''
-        for word in string.gmatch(tostring(entry.name or ''),'%S+')do
+        local label=entry.liveLabel and entry.liveLabel() or entry.name
+        for word in string.gmatch(tostring(label or ''),'%S+')do
             local next=current=='' and word or current..' '..word
             if current~='' and tm:MeasureStringX(small,next)>width then lines[#lines+1]=current;current=word else current=next end
         end
@@ -384,7 +386,7 @@ function MenuDrawer:onGainJoypadFocus(data)self.joypadData=data;self.selected=se
 function MenuDrawer:onLoseJoypadFocus()self.joypadData=nil end
 function MenuDrawer:move(step)
     local count=#self:rows();if count==0 then return end
-    self.selected=((self.selected or 1)-1+step)%count+1
+    self.selected=((self.selected or 1)-1+step+count)%count+1
     local hits=self:measure();local hit=hits[self.selected];local top=hit.y-self.rowHeight
     if top<(self.offset or 0)then self.offset=top elseif top+hit.height>(self.offset or 0)+self.height-self.rowHeight then self.offset=math.min(self.maxOffset or 0,top+hit.height-self.height+self.rowHeight)end
 end
@@ -398,7 +400,8 @@ end
 function MenuDrawer:render()
     local rows,total=self:measure();local row=self.rowHeight;self.maxOffset=math.max(0,total-self.height)
     self.offset=M.clamp(self.offset or 0,0,self.maxOffset)
-    self:drawRect(0,0,self.width,self.height,1,.025,.045,.06);self:drawRectBorder(0,0,self.width,self.height,1,.2,.43,.48)
+    local opacity=VSC.Settings.dashboardDrawerOpacity()
+    self:drawRect(0,0,self.width,self.height,opacity,.025,.045,.06);self:drawRectBorder(0,0,self.width,self.height,1,.2,.43,.48)
     self:drawRect(0,0,self.width,2*(self.scale or 1),1,.28,.72,.79)
     D.triangle(self,10,row/2,#(self.path or {})>0 and 'left' or 'down')
     text(self,fit(self.title,self.width-28),22,2)
@@ -407,10 +410,10 @@ function MenuDrawer:render()
         local i,entry=hit.index,hit.entry;local y=hit.y-self.offset
         if y+hit.height>row and y<self.height then
             local hover=self.isMouseOver and self:isMouseOver()and self:getMouseY()>=y and self:getMouseY()<y+hit.height
-            self:drawRect(4,y+2,self.width-8,hit.height-4,1,entry.subOption and .06 or .035,entry.subOption and .13 or .065,entry.subOption and .17 or .085)
+            self:drawRect(4,y+2,self.width-8,hit.height-4,opacity*.25,entry.subOption and .06 or .035,entry.subOption and .13 or .065,entry.subOption and .17 or .085)
             self:drawRect(4,y+hit.height-2,self.width-8,1,1,.16,.29,.34)
             if entry.subOption then self:drawRect(4,y+3,3,hit.height-6,1,.28,.65,.72)end
-            if hover or self.joypadData and self.selected==i then self:drawRect(5,y+3,self.width-10,hit.height-6,1,.12,.27,.32)end
+            if hover or self.joypadData and self.selected==i then self:drawRect(5,y+3,self.width-10,hit.height-6,opacity*.45,.12,.27,.32)end
             local color=(entry.notAvailable or entry.isDisabled)and {.55,.62,.65}or {.76,.86,.8}
             for n,label in ipairs(hit.lines)do text(self,label,entry.checkMark and 20 or 8,y+3+(n-1)*row,color)end
             if entry.checkMark then self:drawRect(7,y+5,6,6,1,.45,.85,.6)end
@@ -442,7 +445,8 @@ function D.step(panel)
     -- Drawer must remain below the flight panel during the overlapping slide.
     if panel.slide>0 and panel.slide<1 then p:bringToTop();panel:bringToTop() end
     if not panel.menuPanel then
-        local menu=MenuDrawer:new(0,0,240,100);menu:initialise();menu:addToUIManager();menu.owner=panel;menu.path={};menu.moveWithMouse=false;panel.menuPanel=menu
+        local menu=MenuDrawer:new(0,0,240,100);menu:initialise();menu:addToUIManager();menu.owner=panel;menu.path={};menu.moveWithMouse=false
+        menu.backgroundColor={r=0,g=0,b=0,a=0};menu.borderColor={r=0,g=0,b=0,a=0};panel.menuPanel=menu
     end
     local menu=panel.menuPanel;menu.playerNum=panel.playerNum;menu.rowHeight=row;menu.scale=panel.scale
     if changed then menu.root=nil;menu.path={};menu.offset=0 end

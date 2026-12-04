@@ -1,0 +1,8 @@
+[h1]Project Aces Core — 0.0.242[/h1]
+[list]
+[*]Restored aircraft exhaust and navigation point lights in Viewpoint 0.1.7. The adapter resolves the light API once, avoiding repeated exceptions on every aircraft frame when the API is unavailable.
+[*]Reduced Lua work during chunk activation. Water-deck restoration skips objects without saved mod data, and fixed spawns check coordinates before reading spawn state.
+[*]Aircraft engine pitch still uses the native sound emitter, with its per-update debug line suppressed during our own pitch updates.
+[*]After a stall or a loading hold, flight controls resume from fresh input. Expired aircraft torque impulses are discarded as a pair so a brief roll command cannot be replayed on recovery.
+[*]Fixed a Lua stack overflow when opening aircraft mechanics from the V menu with Project Viewpoint QOL. Its visibility query now leaves the opening aircraft window alone, including with NeatUI Mechanics enabled.
+[/list]

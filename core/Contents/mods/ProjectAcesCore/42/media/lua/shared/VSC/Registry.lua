@@ -1,8 +1,19 @@
 require "VSC/Math"
 require "VSC/Mods"
-VSC.Registry={vehicles={},spawnScripts={}}
+VSC.Registry={vehicles={},spawnScripts={},aircraftScripts={}}
+
+local function isQualifiedScript(script)
+    return type(script)=="string" and script:match("^[%w_]+%.[%w_.-]+$")
+end
+
+-- Classification for integrations that only need the aircraft's script ID.
+function VSC.Registry.registerAircraftScript(script)
+    assert(isQualifiedScript(script),"invalid aircraft script")
+    VSC.Registry.aircraftScripts[script]=true
+end
+
 function VSC.Registry.registerTransport(script)
-    assert(type(script)=="string" and script:match("^[%w_]+%.[%w_.-]+$"),"invalid transport script")
+    assert(isQualifiedScript(script),"invalid transport script")
     VSC.Registry.spawnScripts[script]=true
 end
 -- Debug compilation tracks every declared loop local, even after its scope ends.
@@ -344,6 +355,7 @@ function VSC.Registry.register(d)
     validateControls(d)
     validateWeapons(d)
     validateSmoke(d)
+    VSC.Registry.registerAircraftScript(d.script)
     VSC.Registry.registerTransport(d.script)
     VSC.Registry.vehicles[d.script]=d
 end

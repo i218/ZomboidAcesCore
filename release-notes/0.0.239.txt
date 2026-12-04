@@ -2,4 +2,19 @@
 [list]
 [*]Added acesspawn for registered vehicles, including the ammunition trailer. Use it in the dedicated server console, via RCON or in multiplayer chat with the same permission as addvehicle. Solo debug Lua can spawn the same registered vehicles.
 [*]Fixed a Lua error during engine checks for unloaded aircraft. Fuel checks continue to work when the game simulates the aircraft outside loaded chunks. Packed aircraft remain blocked from starting.
+[*]During flight, the native visibility calculation uses the outdoor terrain level instead of following the pilot through empty floors. Landing restores visibility from the actual floor, including on rooftops.
+[*]Fixed rapid front-to-rear visibility flicker during small backward movements on the ground in isometric view. Aircraft visibility follows the nose while reversing.
+[*]Fixed a crash during vehicle collisions when a modded NPC in one of the vehicles lacks the vanilla injury model. Vehicle damage and injuries for occupants with a supported injury model still use the game's collision logic.
+[*]In solo, a streaming hold recentres the active loading window on the aircraft and prioritises the missing chunks immediately around it. Its forward prefetch is retained. Native aircraft mass is restored when a hold ends or is abandoned.
+[*]Main-menu muting now follows the menu state independently of background rendering. Stock music and menu ambience are suppressed with the option enabled, while button sounds and custom music remain available.
+[*]Vanilla wildlife ambience respects aircraft cabin protection for local listeners, including owls, wolves and distant dogs.
+[*]Updated the third-person aircraft camera for both camera placement signatures in Viewpoint. The aircraft camera hooks now load together on the current Viewpoint build.
+[*]Fixed Viewpoint tracer rendering over uneven terrain. Airborne tracer segments no longer inherit terrain relief; surface impact marks stay aligned with the terrain.
+[*]Flight checkpoints made during a chunk wait save the pre-hold velocity and the seated pilot's throttle. The same pilot can resume that checkpoint after reconnecting once native physics is ready.
+[*]The solo loading window follows the actual aircraft position during a hold. A prolonged hold releases speculative chunks for that flight and asks the normal chunk loader to complete the missing safety ring.
+[*]Fixed the Viewpoint chase hook's runtime access failure and adjusted scroll-wheel zoom to use physical notches and keep the closest view outside the airframe.
+[*]Fixed backward navigation from the first pilot-card page and replaced menu-path arrows missing from the game font.
+[*]Fixed cockpit avionics initialisation with Viewpoint Military Vehicle Compatibility. Open Identification menus now update their code and contact labels after a change.
+[*]Status and Menu drawers have a background-only opacity setting, from 0 to 100%, with a default of 70%.
+[*]Added a debug action that levels a grounded aircraft and raises it by 250 metres at its current position.
 [/list]

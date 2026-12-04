@@ -13,9 +13,12 @@ import zombie.vehicles.BaseVehicle;
 public final class AircraftChase {
     public static final float RESPONSE_SECONDS=.12f;
     public static final float PITCH=(float)Math.toRadians(-8);
+    private static final float MAX_ZOOM=4.5f;
     private static final Map<BaseVehicle,Follow> follows=Collections.synchronizedMap(new WeakHashMap<>());
     private static final Map<Object,Pose> shots=Collections.synchronizedMap(new WeakHashMap<>());
-    private record Placed(Object frame,Object shot,Object scene,Vector3f eye,Vector3f direction,Vector3f up) {}
+    private record Placed(Object frame,long number,Object shot,Object scene,Vector3f eye,Vector3f direction,Vector3f up) {
+        boolean current(){return AircraftCameraFrame.frameNumber(frame)==number;}
+    }
     private static final ThreadLocal<Placed> placed=new ThreadLocal<>();
     private static Method moved;
     private record Trace(Method reach,Method clear) {}
@@ -104,7 +107,8 @@ public final class AircraftChase {
     public static boolean zoom(BaseVehicle vehicle,int wheel) {
         if(AircraftRender.profile(vehicle)==null || wheel==0)return false;
         Follow state=follows.computeIfAbsent(vehicle,v->new Follow());
-        state.zoom=clamp(state.zoom*(float)Math.exp(-clamp(wheel,-10,10)*.12f),.45f,3f);
+        // Keep the camera outside the airframe even at its closest setting.
+        state.zoom=clamp(state.zoom*(float)Math.exp(-clamp(wheel,-10,10)*.12f),.65f,MAX_ZOOM);
         return true;
     }
     public static boolean recenter(BaseVehicle vehicle) {
@@ -124,10 +128,10 @@ public final class AircraftChase {
     public static void anchor(Object shot,float heightDelta,Quaternionf modelRotation) {
         synchronized(shots) {
             Pose p=shots.get(shot);if(p==null)return;
-            // Retain the camera's smoothed lag relative to the aircraft, applying it
-            // to the model pose of THIS frame rather than to a newer physics pose.
+            // Match the airframe presented in this frame. Its angular motion
+            // must not be combined with lag sampled from a different tick.
             Quaternionf target=modelRotation==null?p.target:new Quaternionf(modelRotation);
-            Quaternionf rotation=modelRotation==null?p.rotation:new Quaternionf(target).mul(new Quaternionf(p.target).conjugate()).mul(p.rotation).normalize();
+            Quaternionf rotation=modelRotation==null?p.rotation:new Quaternionf(target);
             shots.put(shot,new Pose(rotation,target,p.yaw,p.pitch,p.inputYaw,p.inputPitch,p.manual,p.groundHeight+heightDelta>AircraftRender.HEIGHT_SCALE,p.radius,p.groundHeight+heightDelta));
         }
     }
@@ -146,7 +150,13 @@ public final class AircraftChase {
     private static Quaternionf orientation(Pose pose,float yaw,float pitch,float distance) {
         float orbitYaw=pose.yaw+(pose.manual?wrap(yaw-pose.inputYaw):0);
         float orbitPitch=pose.pitch+(pose.manual?pitch-pose.inputPitch:0);
-        Quaternionf q=new Quaternionf(pose.rotation).rotateY(-orbitYaw).rotateX(-(PITCH+clamp(orbitPitch,-1.3f,1.3f)));
+        // Keep the orbit level with the world. Body roll and pitch should turn the
+        // aircraft in the view, not swing an external camera through the ground.
+        Vector3f forward=pose.rotation.transform(new Vector3f(0,0,1));
+        float heading=forward.x*forward.x+forward.z*forward.z>1e-6f
+                ? (float)Math.atan2(forward.x,forward.z) : (float)Math.PI/2-pose.inputYaw;
+        float elevation=clamp(PITCH+orbitPitch,-1.55f,1.55f);
+        Quaternionf q=new Quaternionf().rotationY(heading-orbitYaw).rotateX(-elevation);
         if(!pose.airborne && distance>0) {
             Vector3f d=q.transform(new Vector3f(0,0,1)),u=q.transform(new Vector3f(0,1,0));
             float maxY=clamp((pose.groundHeight-.45f)/distance+.04f*u.y,-.95f,.95f);
@@ -161,13 +171,40 @@ public final class AircraftChase {
         return q;
     }
     private static Vector3f camera(Vector3f v) {return v.set(-v.x,v.y,-v.z);}
+    private static float exitFraction(float start,float end,float max) {
+        float delta=end-start;
+        if(delta>0 && end>=max)return (max-start)/delta;
+        if(delta<0 && end<0)return -start/delta;
+        return 1f;
+    }
+    // Viewpoint's car boom treats the edge of its two-level snapshot as
+    // solid. Trace only the part inside that snapshot and keep the requested
+    // distance when it contains no obstruction.
+    private static float capturedReach(Trace tracing,Object squares,Vector3f from,Vector3f to) throws Exception {
+        float side=AircraftRender.number(squares,"side"),height=2*AircraftRender.HEIGHT_SCALE;
+        if(from.x<0 || from.x>=side || from.y<0 || from.y>=height || from.z<0 || from.z>=side)return 1f;
+        float limit=Math.min(exitFraction(from.x,to.x,side),
+                    Math.min(exitFraction(from.y,to.y,height),exitFraction(from.z,to.z,side)));
+        if(limit<=0)return 1f;
+        float sample=limit<1f || to.x>=side || to.y>=height || to.z>=side
+                ? Math.max(0,limit-.001f/from.distance(to)) : 1f;
+        if(sample<=0)return 1f;
+        Vector3f end=new Vector3f(from).lerp(to,sample);
+        float hit=((Number)tracing.reach.invoke(null,squares,from.x,from.z,from.y,end.x,end.z,end.y)).floatValue();
+        return hit<1f ? sample*clamp(hit,0f,1f) : 1f;
+    }
     public static boolean direction(Object shot,float yaw,float pitch,float[] dir,float[] up) {
-        Pose pose=shots.get(shot);
-        if(pose==null || !(Boolean)AircraftRender.get(shot,"on"))return false;
         Placed captured=placed.get();
-        Quaternionf q=orientation(pose,yaw,pitch,AircraftRender.number(shot,"distance"));
-        Vector3f d=captured!=null && captured.shot==shot?captured.direction:camera(q.transform(new Vector3f(0,0,1)));
-        Vector3f u=captured!=null && captured.shot==shot?captured.up:camera(q.transform(new Vector3f(0,1,0)));
+        boolean current=captured!=null && captured.shot==shot && captured.current();
+        if(!(Boolean)AircraftRender.get(shot,"on"))return false;
+        Vector3f d,u;
+        if(current){d=captured.direction;u=captured.up;}
+        else {
+            Pose pose=shots.get(shot);if(pose==null)return false;
+            Quaternionf q=orientation(pose,yaw,pitch,AircraftRender.number(shot,"distance"));
+            d=camera(q.transform(new Vector3f(0,0,1)));
+            u=camera(q.transform(new Vector3f(0,1,0)));
+        }
         dir[0]=d.x;dir[1]=d.y;dir[2]=d.z;
         up[0]=u.x;up[1]=u.y;up[2]=u.z;
         return true;
@@ -176,7 +213,7 @@ public final class AircraftChase {
     // No physics coordinates, global Look settings or another vehicle are changed.
     public static boolean finalView(Object scene,Matrix4f view,float[] eye) throws Exception {
         Placed p=placed.get();
-        if(p==null || p.scene!=scene || !AircraftCameraFrame.active(p.frame) || !(Boolean)AircraftRender.get(p.shot,"on") || AircraftRender.freeCamera(p.frame))return false;
+        if(p==null || p.scene!=scene || !p.current() || !AircraftCameraFrame.active(p.frame) || !(Boolean)AircraftRender.get(p.shot,"on") || AircraftRender.freeCamera(p.frame))return false;
         view.setLookAt(p.eye,new Vector3f(p.eye).add(p.direction),p.up);
         Matrix4f cull=(Matrix4f)AircraftRender.field(Class.forName("viewpoint.render.WorldRenderer"),"cullView").get(null);
         cull.set(view);
@@ -184,13 +221,19 @@ public final class AircraftChase {
         return true;
     }
     public static boolean place(Object frame,float yaw,float pitch,float[] out) throws Exception {
-        Object shot=AircraftRender.get(frame,"cameraShot");Pose pose=shots.get(shot);
-        if(pose==null || AircraftRender.freeCamera(frame) || !(Boolean)AircraftRender.get(shot,"on"))return false;
-        Quaternionf q=orientation(pose,yaw,pitch,AircraftRender.number(shot,"distance"));
-        Vector3f dir=camera(q.transform(new Vector3f(0,0,1))),up=camera(q.transform(new Vector3f(0,1,0)));
-        float distance=AircraftRender.number(shot,"distance");
+        return place(frame,AircraftRender.get(frame,"cameraShot"),yaw,pitch,out);
+    }
+    public static boolean place(Object frame,Object shot,float yaw,float pitch,float[] out) throws Exception {
+        Object capturedShot=AircraftRender.get(frame,"cameraShot");
+        Pose pose=shots.get(capturedShot);
+        if(pose==null || !AircraftCameraFrame.active(frame) || !(Boolean)AircraftRender.get(shot,"on"))return false;
+        // SceneDrawer passes a temporary copy of the shot and blends its stock car
+        // framing. The airframe in this scene uses the captured, unblended pivot.
+        float distance=AircraftRender.number(capturedShot,"distance");
         if(!Float.isFinite(distance) || distance<=0)return false;
-        Vector3f pivot=new Vector3f(AircraftRender.number(shot,"pivotX"),AircraftRender.number(shot,"pivotY"),AircraftRender.number(shot,"pivotZ"));
+        Quaternionf q=orientation(pose,yaw,pitch,distance);
+        Vector3f dir=camera(q.transform(new Vector3f(0,0,1))),up=camera(q.transform(new Vector3f(0,1,0)));
+        Vector3f pivot=new Vector3f(AircraftRender.number(capturedShot,"pivotX"),AircraftRender.number(capturedShot,"pivotY"),AircraftRender.number(capturedShot,"pivotZ"));
         Vector3f eye=new Vector3f(pivot).fma(-distance,dir).fma(distance*.04f,up);
         Vector3f wanted=new Vector3f(eye);
         if(!pose.airborne) {
@@ -206,15 +249,18 @@ public final class AircraftChase {
             float x=AircraftRender.number(frame,"camX")-AircraftRender.number(squares,"x");
             float z=AircraftRender.number(frame,"camY")-AircraftRender.number(squares,"y");
             float h=(AircraftRender.number(frame,"camZ")-AircraftRender.number(squares,"level"))*AircraftRender.HEIGHT_SCALE;
-            float fraction=((Number)tracing.reach.invoke(null,squares,x-pivot.x,z-pivot.z,h+pivot.y,x-eye.x,z-eye.z,h+eye.y)).floatValue();
-            eye.set(pivot).lerp(new Vector3f(pivot).fma(-distance,dir).fma(distance*.04f,up),clamp(fraction,0,1));
-            float[] world={x-eye.x,z-eye.z,h+eye.y};tracing.clear.invoke(null,squares,world);
-            eye.set(x-world[0],world[2]-h,z-world[1]);
+            float fraction=capturedReach(tracing,squares,new Vector3f(x-pivot.x,h+pivot.y,z-pivot.z),
+                    new Vector3f(x-eye.x,h+eye.y,z-eye.z));
+            if(fraction<1f) {
+                eye.set(pivot).lerp(wanted,fraction);
+                float[] world={x-eye.x,z-eye.z,h+eye.y};tracing.clear.invoke(null,squares,world);
+                eye.set(x-world[0],world[2]-h,z-world[1]);
+            }
             // Captured car tiles cover two levels and may block at the pivot itself.
             // Never pull an aircraft camera inside the airframe to honor that short trace.
             if(eye.distance(pivot)<pose.radius*1.1f)eye.set(wanted);
         }
-        placed.set(new Placed(frame,shot,AircraftRender.get(frame,"scene"),new Vector3f(eye),new Vector3f(dir),new Vector3f(up)));
+        placed.set(new Placed(frame,AircraftCameraFrame.frameNumber(frame),shot,AircraftRender.get(frame,"scene"),new Vector3f(eye),new Vector3f(dir),new Vector3f(up)));
         out[0]=eye.x;out[1]=eye.y;out[2]=eye.z;
         AircraftTelemetry.placed(frame,out);
         return true;

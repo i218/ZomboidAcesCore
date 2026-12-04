@@ -9,7 +9,10 @@ local audioOwners={}
 local ownerCount=0
 function B.audio(muted)
  if VSCSetStockMenuAudioMuted then
-  VSCSetStockMenuAudioMuted(muted and ownerCount==0)
+  VSCSetStockMenuAudioMuted(muted)
+ end
+ if VSCSetMenuMusicAddonActive then
+  VSCSetMenuMusicAddonActive(ownerCount>0)
  end
 end
 
@@ -21,7 +24,7 @@ function B.setMusicOwner(modId,active)
  if active==(audioOwners[modId]==true) then return true end
  audioOwners[modId]=active and true or nil
  ownerCount=ownerCount+(active and 1 or -1)
- if active then B.audio(false) end
+ if VSCSetMenuMusicAddonActive then VSCSetMenuMusicAddonActive(ownerCount>0) end
  return true
 end
 
@@ -62,8 +65,7 @@ function B.loadFrames()
  return true
 end
 function B.draw(main)
- if main.inGame or not main:getIsVisible() then B.audio(false);return end
- if not VSC.Settings.mainMenuBrand() then B.audio(false);return end
+ if main.inGame or not main:getIsVisible() or not VSC.Settings.mainMenuBrand() then return end
  local now=getTimestampMs()
  local complete=B.started or B.loadFrames()
  if complete then B.started=B.started or now end
@@ -71,7 +73,6 @@ function B.draw(main)
  local texture=B.textures[index]
  if B.ready(texture)then B.lastReady=texture else texture=B.lastReady end
  if not B.ready(texture)then texture=nil end
- B.audio(VSC.Settings.muteMenuBackground())
  local core=getCore()
  local width,height=core:getScreenWidth(),core:getScreenHeight()
  local x,y,w,h=B.bounds(width,height)
@@ -91,10 +92,10 @@ end
 -- Rendering stops when menus are hidden; audio restoration must not depend on another draw.
 function B.guardAudio()
  local main=MainScreen and MainScreen.instance
- if not main or main.inGame or not main:getIsVisible() or not VSC.Settings.mainMenuBrand()
-  or not VSC.Settings.muteMenuBackground() then B.audio(false) end
+ B.audio(main~=nil and not main.inGame and VSC.Settings.mainMenuBrand() and VSC.Settings.muteMenuBackground())
 end
 if Events.OnFETick then Events.OnFETick.Add(B.guardAudio) end
+if Events.OnMainMenuEnter then Events.OnMainMenuEnter.Add(B.guardAudio) end
 if Events.OnPreMapLoad then Events.OnPreMapLoad.Add(B.close) end
 if Events.OnCreatePlayer then Events.OnCreatePlayer.Add(B.close) end
 

@@ -1,0 +1,5 @@
+[h1]Project Aces Core — 0.0.243[/h1]
+[list]
+[*]In Viewpoint, external aircraft use the renderer's own simulation-frame interpolation when the player is on foot. The aircraft camera retains its separate motion history.
+[*]Fixed aircraft walk-surface heights for Viewpoint Source Movement and Parkour. Walkable geometry now uses the same floor scale as player feet, including on tilted aircraft. NO STEP areas remain excluded.
+[/list]

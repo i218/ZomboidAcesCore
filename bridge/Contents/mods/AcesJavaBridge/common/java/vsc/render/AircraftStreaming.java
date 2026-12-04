@@ -2,6 +2,7 @@ package vsc.render;
 import zombie.characters.IsoGameCharacter;
 import zombie.characters.IsoPlayer;
 import zombie.iso.IsoChunkMap;
+import zombie.network.GameClient;
 import zombie.vehicles.BaseVehicle;
 import java.util.*;
 import se.krka.kahlua.integration.annotations.LuaMethod;
@@ -23,7 +24,19 @@ public final class AircraftStreaming {
    float x=velocity.x(),y=velocity.z(),length=(float)Math.hypot(x,y);
    if(Float.isFinite(length)){
     float cells=Math.max(0,(IsoChunkMap.chunkGridWidth/2-2)*8);
+    // During a solo hold, centre the active window on the aircraft's missing
+    // safety ring. The independent ray leases still preserve the forward cone.
     float speed=Math.min(length*3.6f,cells*5);
+    if(!GameClient.client && AircraftStreamingMotion.waitingForChunks(v)){
+     // The loading gate uses the rigid body's coordinates, not the seated
+     // player's position, which can still lie in the previous chunk.
+     var origin=v.jniTransform.origin;
+     var world=zombie.core.physics.WorldSimulation.instance;
+     x=origin.x+world.offsetX-player.getX();y=origin.z+world.offsetY-player.getY();
+     length=(float)Math.hypot(x,y);
+     if(!Float.isFinite(length)){x=0;y=0;length=0;}
+     speed=length*5;
+    }
     p=new Prediction(v,player,length>.001f?x/length:0,length>.001f?y/length:0,length>.001f?speed:0);
     if(AircraftTelemetry.isEnabled()){
      float leadX=p.x*p.speed/5,leadY=p.y*p.speed/5;

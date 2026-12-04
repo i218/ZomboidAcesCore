@@ -38,7 +38,11 @@ end
 function S.height(v,d,x,y,feet)
  if not d or not d.walkSurfaces or (v:getX()-x)^2+(v:getY()-y)^2>144 then return end
  local o=point(v,0,0,0);local basis={point(v,1,0,0),point(v,0,1,0),point(v,0,0,1)}
- for _,p in ipairs(basis) do for k=1,3 do p[k]=p[k]-o[k] end end
+ for _,p in ipairs(basis) do
+  for k=1,3 do p[k]=p[k]-o[k] end
+  -- getWorldPos gives the origin in floors but the rotated local offset in metres.
+  p[3]=p[3]/d.physics.heightScale
+ end
  if basis[2][3]*d.physics.heightScale<.7 then return end
  -- Remote MP transforms may retain their old X/Y while network coordinates move.
  o[1]=v:getX();o[2]=v:getY()

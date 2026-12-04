@@ -39,9 +39,10 @@ function Panel:prerender()end
 function T.project(player,point,iso)
  local n=player:getPlayerNum();local l,t=getPlayerScreenLeft(n),getPlayerScreenTop(n)
  if iso then return isoToScreenX(n,point.x,point.z,point.y/B.scale),isoToScreenY(n,point.x,point.z,point.y/B.scale)end
- if not VSCProjectCannonPoint then return end
+ local project=VSCProjectCannonTracerPoint or VSCProjectCannonPoint
+ if not project then return end
  local v=player:getVehicle();if not v then return end
- local value=VSCProjectCannonPoint(v,point.x,point.y,point.z)
+ local value=project(v,point.x,point.y,point.z)
  if type(value)~='string'then return end
  local a,b=value:match('^([^|]+)|([^|]+)$');a=tonumber(a);b=tonumber(b)
  if a and b then return l+(a+1)*getPlayerScreenWidth(n)/2,t+(1-b)*getPlayerScreenHeight(n)/2 end

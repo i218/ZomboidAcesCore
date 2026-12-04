@@ -47,7 +47,9 @@ public final class CannonTracers {
    GL20.glUniform1i(GL20.glGetUniformLocation(program,"sceneDepth"),0);
    GL20.glUniformMatrix4fv(GL20.glGetUniformLocation(program,"vp"),false,camera.matrix().get(new float[16]));
    GL11.glDisable(GL11.GL_BLEND);GL11.glDisable(GL11.GL_DEPTH_TEST);GL11.glDepthMask(false);GL11.glLineWidth(1);
-   for(var line:snapshot){Vector3f a=CannonView.relative(camera,line[0],line[1],line[2]),b=CannonView.relative(camera,line[3],line[4],line[5]);
+   // A tracer is in physical airspace. The terrain-only relief offset would
+   // add a different lift to each end as the segment passes over uneven ground.
+   for(var line:snapshot){Vector3f a=CannonView.airRelative(camera,line[0],line[1],line[2]),b=CannonView.airRelative(camera,line[3],line[4],line[5]);
     GL20.glUniform3f(GL20.glGetUniformLocation(program,"head"),a.x,a.y,a.z);GL20.glUniform3f(GL20.glGetUniformLocation(program,"tail"),b.x,b.y,b.z);GL11.glDrawArrays(GL11.GL_LINES,0,2);
    }
   }catch(Throwable e){failed=true;AircraftRender.failure("cannon tracer depth",e);}

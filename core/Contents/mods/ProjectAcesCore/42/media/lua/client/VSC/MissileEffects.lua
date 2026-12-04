@@ -78,7 +78,9 @@ function Panel:render()
    end
   end
  end
- if selected then self:drawTextCentre(S.label(mode)..'  '..tostring(status.count)..'  '..label,l+w/2,t+h-174,.5,1,.6,1,UIFont.Small)end
+ if selected and (mode~='fox2' or status.locked or status.target and status.target>=0) then
+  self:drawTextCentre(S.label(mode)..'  '..tostring(status.count)..'  '..label,l+w/2,t+h-174,.5,1,.6,1,UIFont.Small)
+ end
  for _,r in pairs(B.records)do
   local s=r.visual
   if s and (not r.trailAt or now-r.trailAt>=50)then

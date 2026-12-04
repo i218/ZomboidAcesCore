@@ -50,14 +50,30 @@ public final class AircraftTeleport {
  @LuaMethod(name="VSCSyncAircraftTeleportSquare",global=true)
  public static boolean sync(BaseVehicle vehicle){
   if(vehicle==null)return false;
-  IsoGridSquare square=GameServer.server?ServerMap.instance.getGridSquare((int)Math.floor(vehicle.getX()),(int)Math.floor(vehicle.getY()),0)
-   :IsoWorld.instance.currentCell.getGridSquare((int)Math.floor(vehicle.getX()),(int)Math.floor(vehicle.getY()),0);
-  if(square==null)return false;
-  IsoChunk chunk=square.getChunk();if(chunk==null)return false;
-  if(vehicle.chunk!=chunk){
-   if(vehicle.chunk!=null)vehicle.chunk.vehicles.remove(vehicle);
-   vehicle.chunk=chunk;if(!chunk.vehicles.contains(vehicle))chunk.vehicles.add(vehicle);
+  int x=(int)Math.floor(vehicle.getX()),y=(int)Math.floor(vehicle.getY());
+  IsoGridSquare square=GameServer.server?ServerMap.instance.getGridSquare(x,y,0)
+   :IsoWorld.instance.currentCell.getGridSquare(x,y,0);
+  IsoChunk chunk=square==null?null:square.getChunk();
+  if(chunk==null){
+   if(held(vehicle))unlinkSourceChunk(vehicle,x,y);
+   return false;
   }
+  if(vehicle.chunk!=chunk && vehicle.chunk!=null)vehicle.chunk.vehicles.remove(vehicle);
+  vehicle.chunk=chunk;
+  if(!chunk.vehicles.contains(vehicle))chunk.vehicles.add(vehicle);
   vehicle.setCurrentSquare(square);return true;
+ }
+ static boolean unlinkSourceChunk(BaseVehicle vehicle,int x,int y){
+  IsoChunk source=vehicle.chunk;
+  if(source==null || source.wx==Math.floorDiv(x,8) && source.wy==Math.floorDiv(y,8))return false;
+  // Unloading this source chunk would otherwise remove the native vehicle
+  // and detach its seat containers while the destination is still streaming.
+  source.vehicles.remove(vehicle);
+  vehicle.chunk=null;vehicle.setCurrentSquare(null);
+  return true;
+ }
+ @LuaMethod(name="VSCInvalidateAircraftTeleportView",global=true)
+ public static void invalidateView(BaseVehicle vehicle)throws Exception {
+  if(vehicle!=null && !GameServer.server)AircraftStreamingMotion.discontinuity(vehicle);
  }
 }

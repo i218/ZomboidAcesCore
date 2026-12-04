@@ -53,6 +53,7 @@ function T.move(v,args)
     v:setWorldTransform(pose);v:setX(args.x);v:setY(args.y)
     v:setLastX(args.x);v:setLastY(args.y)
     if VSCSyncAircraftTeleportSquare then VSCSyncAircraftTeleportSquare(v) end
+    if VSCInvalidateAircraftTeleportView then VSCInvalidateAircraftTeleportView(v) end
     -- teleportTo() and the vanilla teleport packet both exit the vehicle.
     -- Shift seated characters without changing the native seat associations.
     for seat=0,v:getMaxPassengers()-1 do
@@ -82,6 +83,7 @@ function T.apply(v,args)
     if not owner and not rider then return true end
     if VSCHoldAircraftTeleport then VSCHoldAircraftTeleport(v,true) end
     if owner then v:setPhysicsActive(false) end
+    if T.releaseLootSelection then T.releaseLootSelection(v) end
     T.move(v,args)
     if isClient() and rider then
         local cell=getCell()
@@ -110,10 +112,11 @@ function T.resume(v)
     end
     if VSCHoldAircraftTeleport then VSCHoldAircraftTeleport(v,true) end
     local cell=getCell()
-    if not cell or not cell:getGridSquare(math.floor(job.x),math.floor(job.y),0) or v:isInvalidChunkAround() then return false end
+    if not cell or not cell:getGridSquare(math.floor(job.x),math.floor(job.y),0) then return false end
+    if VSCSyncAircraftTeleportSquare and VSCSyncAircraftTeleportSquare(v)==false then return false end
+    if v:isInvalidChunkAround() then return false end
     local dt=getGameTime():getPhysicsSecondsSinceLastUpdate()
     if not M.finite(dt) or dt<=0 then return false end
-    if VSCSyncAircraftTeleportSquare then VSCSyncAircraftTeleportSquare(v) end
     if VSCHoldAircraftTeleport then VSCHoldAircraftTeleport(v,false) end
     if not job.restore or isClient() and not v:isLocalPhysicSim() then
         T.pending[v]=nil;T.reset(v);return true

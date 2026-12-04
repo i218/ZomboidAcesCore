@@ -25,6 +25,8 @@
 [h2]Zombie Buddy 可选[/h2]
 [b]完整功能需要 Zombie Buddy 飞机支持。[/b]未启用时，原版等距视角提供从起飞到降落的辅助飞行。链接位于核心附带的可选 Java 支持子模组 [b]Aces Core - Java[/b] 的依赖列表中。
 
+[b]VR 支持。[/b]启用 Aces Core - Java 并按 [url=https://steamcommunity.com/workshop/filedetails/?id=3816830877]PZVR[/url] 的说明完成设置，即可在 VR 中使用仪表板、飞机菜单和状态面板。
+
 [h2]开始使用[/h2]
 [olist]
 [*]使用 Project Zomboid [b]Build 42.21/42.22[/b]。
@@ -52,6 +54,9 @@
 
 [h2]三种显示模式[/h2]
 支持 Viewpoint、带 Zombie Buddy 飞机支持的等距视图，以及无需 Zombie Buddy 的独立等距视图。可选 Java 等距模式在飞机下方显示远处的平面地表图像，按高度调整距离与缩放，并支持高空飞机显示。它不会加载远处的游戏区域。需要地图图像数据；远处建筑和树木不是立体模型。高度支持与地表层可通过两个设置即时切换。远处地表支持单人和多人模式，每台客户端限一名本地玩家。
+
+[h2]载具 ID[/h2]
+[b]Base.TrailerVSCAmmo[/b] — 弹药拖车
 
 [h2]创意工坊与模组 ID[/h2]
 Workshop ID: [b]3824474925[/b]

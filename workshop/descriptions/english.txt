@@ -9,6 +9,7 @@
 [*][b]A dedicated dashboard:[/b] four layouts, adjustable panel size, a compact view and an expandable component-status panel. Colour-graded condition and separated rows keep the essentials readable.
 [*][b]Live navigation and radar-warning displays[/b] for compatible cockpits.
 [*][b]Keyboard and gamepad[/b] controls.
+[*][b]VR via [url=https://steamcommunity.com/workshop/filedetails/?id=3816830877]PZVR[/url].[/b] Use the dashboard, aircraft menu and status panels in VR. Enable Aces Core - Java and follow PZVR’s setup instructions.
 [*][b]Isometric visibility without Zombie Buddy:[/b] outdoor aircraft lighting, visibility above roofs and fallback drawing for aircraft and occupants omitted by the normal view.
 [*][b]IR, semi-active radar and active-radar missiles for compatible aircraft:[/b] target acquisition, missile flight, IR flare distraction, sustained radar illumination, radar midcourse updates and autonomous active seekers, with multiplayer damage protection. Compatible aircraft can tie acquisition to radar condition.
 [*][b]Aircraft keycards[/b] and a dashboard card reader. Keys can be carried in bags and keyrings.
@@ -61,6 +62,9 @@ A four-wheel towable cart carries two supported weapons, one per cradle. Use the
 
 [h2]Three viewing modes[/h2]
 Viewpoint, isometric with Zombie Buddy aircraft support, and independent isometric without Zombie Buddy. The optional Java isometric mode adds distant flat surface imagery beneath the aircraft, altitude-dependent distance/scale and high-altitude aircraft visibility. It does not load gameplay territory. Map imagery is required; distant buildings and trees are not three-dimensional. Two live mod settings control the height support and surface layer. Distant surface imagery supports one local player in solo and multiplayer.
+
+[h2]Vehicle IDs[/h2]
+[b]Base.TrailerVSCAmmo[/b] — Ammunition cart
 
 [h2]Workshop ID / Mod IDs[/h2]
 Workshop ID: [b]3824474925[/b]

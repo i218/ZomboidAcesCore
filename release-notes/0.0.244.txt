@@ -1,0 +1,6 @@
+[h1]Project Aces Core — 0.0.244[/h1]
+[list]
+[*]Compatible vehicles can use shared Core materials in isometric view with Zombie Buddy. The original material remains available when the custom shader cannot load.
+[*]Stabilized small changes in the visible pose of parked aircraft in Viewpoint while on foot.
+[*]The Source Movement collision check uses the player's intended position at the edge of the wing. NO STEP surfaces remain excluded.
+[/list]

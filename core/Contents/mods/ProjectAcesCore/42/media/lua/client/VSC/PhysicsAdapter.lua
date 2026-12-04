@@ -97,7 +97,7 @@ function P.restoreMomentum(vehicle,body,delta,definition)
     local fullDebug=VSC.Settings and VSC.Settings.fullImpulseLog and VSC.Settings.fullImpulseLog() or false
     push(vehicle,M.v(),impulse,1,fullDebug)
 end
-function P.apply(vehicle,result,dt,definition)
+function P.apply(vehicle,result,dt,definition,flightControls)
     local p=definition.physics
     assert(M.finite(dt) and dt>0 and dt<=p.maxFrameSeconds,"unsafe physics interval")
     assert(M.validVector(result.force) and M.validVector(result.torque),"invalid physics output")
@@ -107,6 +107,16 @@ function P.apply(vehicle,result,dt,definition)
     push(vehicle,M.v(),result.force,scale,fullDebug)
     local offset,force=P.couple(result.torque,p.coupleArm)
     if offset then
+        local magnitude=M.length(force)
+        if magnitude<1e-6 then return end
+        if flightControls and VSCApplyAircraftControlCouple then
+            local x,y,z=vehicle:getX(),vehicle:getY(),vehicle:getZ()
+            local handled=VSCApplyAircraftControlCouple(vehicle,
+                x+offset.x,y+offset.z,z+offset.y,x-offset.x,y-offset.z,z-offset.y,
+                force.x/magnitude,force.z/magnitude,force.y/magnitude,magnitude*scale,fullDebug)
+            if handled==true then return end
+            if handled~=false then error("control impulse bridge returned an uncertain result") end
+        end
         push(vehicle,offset,force,scale,fullDebug)
         push(vehicle,M.scale(offset,-1),M.scale(force,-1),scale,fullDebug)
     end

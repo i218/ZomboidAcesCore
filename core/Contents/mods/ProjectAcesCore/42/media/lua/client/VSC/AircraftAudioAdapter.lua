@@ -60,7 +60,9 @@ function S.layer(r,key,name,volume,pitch,localSound)
   -- Native default is 1. Avoid redundant calls (42.22 logs each instance update).
   -- A .001 change is under two musical cents; smooth spool changes remain audible.
   if (before==nil and math.abs(pitch-1)>=.001) or (before~=nil and math.abs(pitch-before)>=.001) then
-   r.emitter:setPitch(channel,pitch);r.pitches[key]=pitch
+   if VSCSetAircraftSoundPitch then VSCSetAircraftSoundPitch(r.emitter,channel,pitch)
+   else r.emitter:setPitch(channel,pitch) end
+   r.pitches[key]=pitch
   end
  end
 end

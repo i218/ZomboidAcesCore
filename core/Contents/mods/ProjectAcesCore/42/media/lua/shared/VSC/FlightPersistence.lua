@@ -2,7 +2,7 @@ require "VSC/AircraftIndex"
 require "VSC/Math"
 require "VSC/Registry"
 require "VSC/RetractableGear"
-VSC.FlightPersistence={pending=setmetatable({}, {__mode="k"}),lastCapture=setmetatable({}, {__mode="k"}),seen=setmetatable({}, {__mode="k"})}
+VSC.FlightPersistence={pending=setmetatable({}, {__mode="k"}),lastCapture=setmetatable({}, {__mode="k"}),seen=setmetatable({}, {__mode="k"}),throttle=setmetatable({}, {__mode="k"}),resumed=setmetatable({}, {__mode="k"})}
 local S,M=VSC.FlightPersistence,VSC.Math
 local function vec(v)
     local x,y,z=M.number(v:x()),M.number(v:y()),M.number(v:z())
@@ -28,19 +28,41 @@ function S.copy(s)
     if type(s.gear)=="table" and type(s.gear.down)=="boolean" and M.finite(s.gear.position) and s.gear.position>=0 and s.gear.position<=1 then
         result.gear={down=s.gear.down,position=s.gear.position}
     end
+    if type(s.pilot)=="string" and #s.pilot<=128 and M.finite(s.throttle) and s.throttle>=0 and s.throttle<=1 then
+        result.pilot=s.pilot;result.throttle=s.throttle
+    end
+    result.held=s.held==true or nil
     return result
+end
+local function username(player)
+    return player and player.getUsername and player:getUsername()
 end
 function S.snapshot(v,d)
     if S.pending[v] then return false end
     local runtime=VSC.Runtime
-    if runtime and runtime.vehicleId==v:getId() and runtime.streamingMomentum and runtime.streamingMomentum.waiting then return false end
+    local own=runtime and runtime.vehicleObject==v and runtime.pilotObject==v:getDriver() and not runtime.bench
+    local waiting=VSCAircraftWaitingForChunks and VSCAircraftWaitingForChunks(v)
+        or own and runtime.streamingMomentum and runtime.streamingMomentum.waiting
     local transform=v:getWorldTransform(Transform.new())
     local s={schema=1,script=d.script,x=M.number(v:getX()),y=M.number(v:getY()),height=M.number(transform:getOrigin():y()),velocity=vec(v:getLinearVelocity(Vector3f.new()))}
+    if waiting then
+        local packed=VSCAircraftCheckpointVelocity and VSCAircraftCheckpointVelocity(v)
+        local x,y,z
+        if type(packed)=="string" then x,y,z=packed:match("^([^|]+)|([^|]+)|([^|]+)$") end
+        x,y,z=tonumber(x),tonumber(y),tonumber(z)
+        local luaHold=own and runtime.streamingMomentum and runtime.streamingMomentum.held
+        s.velocity=x and y and z and M.v(x,y,z) or luaHold and luaHold.velocity
+        if not M.validVector(s.velocity) or M.length(s.velocity)<=.5 then return false end
+        s.held=true
+    end
+    if own and (waiting or runtime.body and runtime.body.grounded==false) then
+        s.pilot=username(runtime.pilotObject);s.throttle=runtime.throttle
+    end
     if v.getForwardVector and v.getUpVector then
         s.forward=vec(v:getForwardVector(Vector3f.new()));s.up=vec(v:getUpVector(Vector3f.new()))
     end
     if not S.valid(s,d) then return nil end
-    if not isServer() and not v:isPhysicsActive() then
+    if not waiting and not isServer() and not v:isPhysicsActive() then
         -- A sleeping wreck still has a useful resting pose. Do not confuse it
         -- with an inactive airborne body or the native .995-floor load clamp.
         local cap=(math.floor(v:getZ())+.995)*d.physics.heightScale
@@ -62,13 +84,30 @@ function S.capture(v,d)
     return true
 end
 -- Called only after the normal server pilot/lease authorization. No extra packet stream.
-function S.accept(v,d,s,at)
+function S.accept(v,d,s,at,player)
     if afloat(v) then return false end
     if not S.valid(s,d) then return false end
     local reach=math.max(64,M.length(s.velocity)*2)
     if math.abs(v:getX()-s.x)>reach or math.abs(v:getY()-s.y)>reach then return false end
-    v:getModData().VSCFlightState=S.copy(s);S.lastCapture[v]=at+1000
+    local data=v:getModData();local previous=data.VSCFlightState
+    if S.valid(previous,d) and previous.held and M.length(s.velocity)<=.5 then return false end
+    local saved=S.copy(s)
+    if saved.pilot~=username(player) then saved.pilot=nil;saved.throttle=nil end
+    data.VSCFlightState=saved;S.lastCapture[v]=at+1000
     return true
+end
+function S.reconnect(v,d,player)
+    local s=d and v:getModData().VSCFlightState
+    if S.valid(s,d) and s.held and s.pilot~=nil and s.pilot==username(player) then return S.copy(s) end
+end
+function S.offer(v,d,player,s)
+    if not d or S.pending[v] or S.resumed[v] or afloat(v) or not S.valid(s,d) or not s.held or s.pilot==nil or s.pilot~=username(player) then return end
+    S.pending[v]={state=S.copy(s),at=getTimestampMs()}
+end
+function S.takeThrottle(v,player)
+    local saved=S.throttle[v];if not saved then return end
+    S.throttle[v]=nil
+    if v:getDriver()==player and saved.pilot==username(player) then return saved.throttle end
 end
 local function report(err)
     local message=tostring(err)
@@ -128,7 +167,8 @@ function S.resume(v,d)
         if getTimestampMs()-record.at>30000 then S.pending[v]=nil;return end
         if not p or v:getDriver()~=p or not v:isLocalPhysicSim() then return end
     end
-    if not isServer() and (not VSC.Physics or not v:isPhysicsActive()) then return end
+    if not isServer() and (not VSC.Physics or not v:isPhysicsActive()
+        or VSCAircraftWaitingForChunks and VSCAircraftWaitingForChunks(v)) then return end
     -- Consume before native effects. An exception may happen after an impulse was queued.
     S.pending[v]=nil
     local status=S.restorePose(v,d,record.state)
@@ -140,8 +180,14 @@ function S.resume(v,d)
             local wanted=record.state.velocity
             if not VSCResumeAircraftMomentum then wanted=M.limit(wanted,400) end
             local delta=M.sub(wanted,current)
-            if M.length(delta)>.01 then VSC.Physics.restoreMomentum(v,{mass=v:getMass(),velocity=current},delta,d) end
+            if M.length(delta)>.01 then
+                local outcome=VSC.Physics.restoreMomentum(v,{mass=v:getMass(),velocity=current},delta,d)
+                if outcome=="blocked" then S.pending[v]=record;return "waiting" end
+            end
         end
+        local s=record.state
+        if s.held then S.resumed[v]=true end
+        if s.pilot~=nil and s.throttle~=nil then S.throttle[v]={pilot=s.pilot,throttle=s.throttle} end
         local r=VSC.Runtime
         if r and (not r.vehicleId or r.vehicleId==v:getId()) then r.previous=nil;r.body=nil;r.result=nil;r.streamingMomentum=nil end
     end
@@ -171,7 +217,7 @@ function S.scan()
             local ok,err=pcall(function() S.loaded(v);S.step(v,d,at) end);if not ok then report(err) end
         end
     end
-    for v in pairs(S.seen)do if not visible[v] then S.seen[v]=nil;S.lastCapture[v]=nil;S.pending[v]=nil end end
+    for v in pairs(S.seen)do if not visible[v] then S.seen[v]=nil;S.lastCapture[v]=nil;S.pending[v]=nil;S.throttle[v]=nil;S.resumed[v]=nil end end
 end
 function S.start()
     -- Spawn-end callbacks may already have restored bodies before OnGameStart.
@@ -183,4 +229,12 @@ Events.OnSpawnVehicleEnd.Add(S.loaded)
 Events.OnGameStart.Add(S.start)
 Events.OnServerStarted.Add(S.start)
 Events.OnTick.Add(S.scan)
+if Events.OnSave then Events.OnSave.Add(function()
+    if isClient() or isServer() then return end
+    local r=VSC.Runtime;local v=r and r.vehicleObject
+    local d=v and VSC.Registry.get(v)
+    if d and not r.bench and v:getDriver()==r.pilotObject then
+        local ok,err=pcall(S.capture,v,d);if not ok then report(err) end
+    end
+end) end
 return S

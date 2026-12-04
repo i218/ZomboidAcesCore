@@ -20,7 +20,10 @@ public final class AircraftCameraInput {
   if(vehicle!=null && !zombie.core.Core.getInstance().isDoingTextEntry())consumeWheel(vehicle);
  }
  public static void consumeWheel(BaseVehicle vehicle) {
-  if(AircraftChase.zoom(vehicle,Mouse.wheelDelta))Mouse.wheelDelta=0;
+  int delta=Mouse.wheelDelta;
+  // LWJGL typically reports one physical notch as 120 units.
+  if(Math.abs((long)delta)>=120)delta/=120;
+  if(AircraftChase.zoom(vehicle,delta))Mouse.wheelDelta=0;
  }
  public static boolean behind(zombie.characters.IsoGameCharacter player,boolean third) throws Exception {
   if(AircraftRender.aircraft(player)==null || !AircraftRender.viewpointEnabled()

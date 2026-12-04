@@ -27,7 +27,7 @@ local function pilot()
     if vehicle and not player:isDead() and not vehicle:isRemovedFromWorld() and vehicle:getDriver()==player and VSC.Registry.get(vehicle) then return player,vehicle end
 end
 function R.disarm(reason)
-    R.streamingMomentum=nil;R.boundaryDamage=nil
+    R.streamingMomentum=nil;R.boundaryDamage=nil;R.sentHoldCheckpoint=nil
     R.isometricFlight=nil
     VSC.PilotControls.reset(R)
     VSC.FlightHardware.reset()
@@ -129,6 +129,9 @@ function R.ack(module,command,args)
         R.parkingReady=true
     end
     R.approved={at=at,bench=args.bench};R.lastAck=args.sequence
+    if args.flight and R.vehicleObject and R.pilotObject then
+        VSC.FlightPersistence.offer(R.vehicleObject,VSC.Registry.get(R.vehicleObject),R.pilotObject,args.flight)
+    end
     for seq in pairs(R.pending) do if seq<=args.sequence then R.pending[seq]=nil end end
 end
 function R.tick()
@@ -149,25 +152,33 @@ function R.tick()
         R.throttle=0;R.afterburner=0;R.previous=nil;R.isometricFlight=nil;R.status="AFLOAT / ENGINE WATER DAMAGE"
         R.body=VSC.Physics.read(vehicle,nil,.01,definition);return
     end
-    local held=VSC.Settings.down("gear")
-    if held and not R.gearHeld and not VSC.Settings.inputBlocked() then R.toggleGear() end
-    R.gearHeld=held
+    local now=time()
     local dt=assert(M.number(getGameTime():getPhysicsSecondsSinceLastUpdate()))
+    local nativeActive=not vehicle.isPhysicsActive or vehicle:isPhysicsActive()
+    local longFrame=dt>definition.physics.maxFrameSeconds
+    local waitingForChunks=VSCAircraftWaitingForChunks and VSCAircraftWaitingForChunks(vehicle)
+    local recoveringInput,interrupted=VSC.PilotControls.inputRecovery(R,now,definition.physics.maxFrameSeconds,
+        longFrame or waitingForChunks)
+    if interrupted then
+        R.previous=nil
+        if not R.autopilot then VSC.Flaperons.releaseRoll(R.flaperons) end
+    end
+    local held=VSC.Settings.down("gear")
+    if held and not R.gearHeld and not recoveringInput then R.toggleGear() end
+    R.gearHeld=held
     if dt<=0 then return end
     if VSCSyncAircraftRelief then
         R.previous=VSC.Physics.rebasePrevious(R.previous,VSCSyncAircraftRelief(vehicle,dt))
         if VSC.Physics.invalidate then VSC.Physics.invalidate(vehicle)end
     end
     if R.manualPause then return end
-    local nativeActive=not vehicle.isPhysicsActive or vehicle:isPhysicsActive()
-    local longFrame=dt>definition.physics.maxFrameSeconds
     if longFrame and nativeActive and not (R.streamingMomentum and R.streamingMomentum.waiting) then
-        R.previous=nil;R.result=nil;R.status="LONG FRAME: HOLDING CONTROLS"
-        VSC.FlightRecorder.note(vehicle,dt,time(),R.status);return
+        R.previous=nil;R.result=nil;R.status="LONG FRAME: RESAMPLING CONTROLS"
+        VSC.FlightRecorder.note(vehicle,dt,now,R.status);return
     end
     -- Keep the flight solve and lease alive while options/chat consume input.
     -- In multiplayer these windows do not pause the world.
-    local inputBlocked=VSC.Settings.inputBlocked()
+    local inputBlocked=recoveringInput or VSC.Settings.inputBlocked()
     R.inputBlocked=inputBlocked
     if inputBlocked then VSC.FlightHardware.reset() end
     if isClient() and not vehicle:isLocalPhysicSim() then VSC.FlightRecorder.note(vehicle,dt,time(),"WAITING FOR NATIVE AUTHORITY");R.disarm("WAITING FOR NATIVE AUTHORITY");return end
@@ -176,17 +187,25 @@ function R.tick()
     local body=VSC.Physics.read(vehicle,R.previous,dt,definition,true)
     R.previous=body;R.body=body
     if not R.armed then return end
-    local now=time()
-    if isClient() and now-R.lastRequest>=500 then
+    local checkpointWaiting=isClient() and waitingForChunks
+    if not checkpointWaiting then R.sentHoldCheckpoint=nil end
+    local checkpointDue=checkpointWaiting and not R.sentHoldCheckpoint and now-R.lastRequest>=VSC.Protocol.requestGapMs
+    if isClient() and (now-R.lastRequest>=500 or checkpointDue) then
         R.sequence=R.sequence+1;R.lastRequest=now;R.pending[R.sequence]=now
         for seq,at in pairs(R.pending) do if now-at>=VSC.Protocol.leaseMs then R.pending[seq]=nil end end
         local desiredParking
         if R.parkingReady then desiredParking=R.parkingBrake==true end
-        sendClientCommand(player,"VSC","lease",{version=1,vehicleId=id,sequence=R.sequence,enabled=true,bench=R.bench,parking=desiredParking,flight=VSC.FlightPersistence and VSC.FlightPersistence.snapshot(vehicle,definition) or nil})
+        local snapshot=not R.bench and VSC.FlightPersistence.snapshot(vehicle,definition) or nil
+        if snapshot and snapshot.held then R.sentHoldCheckpoint=true end
+        sendClientCommand(player,"VSC","lease",{version=1,vehicleId=id,sequence=R.sequence,enabled=true,bench=R.bench,parking=desiredParking,flight=snapshot})
     end
     if isClient() then
         if not R.approved then R.status="WAITING FOR SERVER";return end
         if now-R.approved.at>=VSC.Protocol.leaseMs then R.disarm("SERVER LEASE EXPIRED: RECONNECTING");return end
+    end
+    if not R.bench then
+        local restoredThrottle=VSC.FlightPersistence.takeThrottle(vehicle,player)
+        if restoredThrottle~=nil then R.throttle=restoredThrottle end
     end
     local active=nativeActive
     if not R.bench then
@@ -215,7 +234,7 @@ function R.tick()
         VSC.FlightRecorder.note(vehicle,dt,time(),"WAITING FOR PHYSICS")
         return
     end
-    if longFrame then R.previous=nil;R.result=nil;R.status="LONG FRAME: HOLDING CONTROLS";VSC.FlightRecorder.note(vehicle,dt,now,R.status);return end
+    if longFrame then R.previous=nil;R.result=nil;R.status="LONG FRAME: RESAMPLING CONTROLS";VSC.FlightRecorder.note(vehicle,dt,now,R.status);return end
     if R.pendingLevel and R.pendingLevel~=id then R.pendingLevel=nil end
     if R.pendingLevel then
         local surface=VSC.Physics.recoverySurface(vehicle,body,definition)
@@ -254,7 +273,8 @@ function R.tick()
         or math.abs(input.yaw)>0.01 or input.throttleDelta~=0 or input.zero or input.brake
         or input.throttleTarget and math.abs(input.throttleTarget-R.throttle)>.01) then R.autopilot=nil end
     local wasParked=R.parkingBrake==true
-    VSC.PilotControls.update(R,input,body,definition,dt,R.bench)
+    if recoveringInput then input.parking=wasParked
+    else VSC.PilotControls.update(R,input,body,definition,dt,R.bench) end
     if wasParked~=(R.parkingBrake==true) then
         if isClient() then
             R.sequence=R.sequence+1
@@ -295,7 +315,7 @@ function R.tick()
     local water=VSC.WaterAdapter and VSC.WaterAdapter.records[vehicle]
     if water and water.floating then result.force=M.v();result.torque=M.v() end
     result.resting=VSC.RestAdapter.step(vehicle,body,result,dt,R.bench)
-    if not result.resting then VSC.Physics.apply(vehicle,result,dt,definition) end
+    if not result.resting then VSC.Physics.apply(vehicle,result,dt,definition,true) end
     R.visual=VSC.Motion.controls(input,result,definition);R.visualAt=now
     if isClient() and definition.motion and now-(R.lastVisualSend or -10000)>=200 then
         R.visualSequence=(R.visualSequence or 0)+1;R.lastVisualSend=now

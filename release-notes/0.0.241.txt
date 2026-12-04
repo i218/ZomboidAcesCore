@@ -1,0 +1,6 @@
+[h1]Project Aces Core — 0.0.241[/h1]
+[list]
+[*]Fixed the third-person aircraft camera in Viewpoint 0.1.7. The rendered camera uses the captured aircraft pivot and stays outside the airframe at steep viewing angles. The orbit stays level with the horizon so pitch and roll are visible.
+[*]Increased maximum third-person aircraft camera distance by 50%.
+[*]While piloting in Viewpoint, ready chunks use native queue order with a time budget per activation pass. This avoids repeatedly ranking the whole queue on the simulation thread.
+[/list]

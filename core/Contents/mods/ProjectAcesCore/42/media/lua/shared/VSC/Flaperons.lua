@@ -6,6 +6,15 @@ local function ramp(x,a,b)
     local t=M.clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)
 end
 local function approach(a,b,step) return a+M.clamp(b-a,-step,step) end
+function F.releaseRoll(state)
+    if not state then return end
+    local mean=(state.leftRad+state.rightRad)*.5
+    state.leftRad=mean;state.rightRad=mean
+    if state.aileronLeftRad and state.aileronRightRad then
+        mean=(state.aileronLeftRad+state.aileronRightRad)*.5
+        state.aileronLeftRad=mean;state.aileronRightRad=mean
+    end
+end
 function F.commands(input,d)
     if input.autoRates then return M.clamp(-input.autoRates.x/d.controls.pitchRate,-1,1),M.clamp(-input.autoRates.z/d.controls.rollRate,-1,1) end
     return input.pitch or 0,input.roll or 0

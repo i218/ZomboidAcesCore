@@ -109,7 +109,7 @@ end
 function D.rebind(square)
     local objects=square:getObjects();local changed=false
     for i=0,objects:size()-1 do local o=objects:get(i)
-        if type(o:getModData().VSCWaterDeck)=="string" then o:setSprite(D.sprite());changed=true end
+        if o:hasModData() and type(o:getModData().VSCWaterDeck)=="string" then o:setSprite(D.sprite());changed=true end
     end
     if changed then square:setSolidFloorCached(false);square:RecalcProperties() end
 end

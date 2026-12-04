@@ -48,12 +48,16 @@ local function command(module,command,player,args)
     if args.parking~=nil then VSC.Parking.set(vehicle,args.parking) end
     local data=vehicle:getModData()
     data.VSC={schema=1,prototype=true,lastBench=state.bench}
+    local checkpoint
     if command=="lease" and state.enabled and not state.bench and VSC.FlightPersistence then
         local d=VSC.Registry.get(vehicle)
-        if d and args.flight~=nil then VSC.FlightPersistence.accept(vehicle,d,args.flight,now()) end
+        if d then
+            if not previous or previous.owner~=player then checkpoint=VSC.FlightPersistence.reconnect(vehicle,d,player) end
+            if args.flight~=nil then VSC.FlightPersistence.accept(vehicle,d,args.flight,now(),player) end
+        end
     end
     sendServerCommand(player,"VSC","lease",{version=1,vehicleId=id,sequence=state.sequence,
-        enabled=state.enabled,bench=state.bench,parking=VSC.Parking.get(vehicle),leaseMs=VSC.Protocol.leaseMs})
+        enabled=state.enabled,bench=state.bench,parking=VSC.Parking.get(vehicle),leaseMs=VSC.Protocol.leaseMs,flight=checkpoint})
 end
 Events.OnClientCommand.Add(command)
 Events.OnTick.Add(function()

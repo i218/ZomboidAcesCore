@@ -1,9 +1,25 @@
 require "VSC/Math"
 VSC.PilotControls={neutralSeconds=0.35,stoppedSpeed=0.1,throttleRate=0.3,reverseRate=3,parkingThrottleWindow=.005}
 local C,M=VSC.PilotControls,VSC.Math
+-- Real time matters here: a renderer with fixed simulation ticks can report a
+-- normal physics interval immediately after a much longer stall.
+function C.inputRecovery(state,now,maxFrame,interrupted)
+    local previous=state.inputSampleAt
+    state.inputSampleAt=now
+    local gap=previous and (now<previous or now-previous>=math.min(maxFrame*1000,75))
+    if interrupted or gap then
+        state.inputResumeAt=now+50
+        state.brakeHeld=true
+        return true,true
+    end
+    if state.inputResumeAt and now<state.inputResumeAt then return true,false end
+    state.inputResumeAt=nil
+    return false,false
+end
 function C.reset(state)
     state.afterburner=0;state.afterburnerPause=0
     state.neutralPause=0;state.neutralDirection=nil;state.neutralLatched=false
+    state.inputSampleAt=nil;state.inputResumeAt=nil
     -- A held key after focus/authority recovery must not act as a new toggle.
     state.brakeHeld=true
 end

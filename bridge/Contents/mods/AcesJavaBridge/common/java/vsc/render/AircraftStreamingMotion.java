@@ -23,7 +23,7 @@ public final class AircraftStreamingMotion {
    if(old!=null && (old.active!=active || old.frozen!=blocked))value++;
    transitions.put(v,new State(active,blocked,value));return value;}
  }
- private static void discontinuity(BaseVehicle v)throws Exception {
+ static void discontinuity(BaseVehicle v)throws Exception {
   revision(v);synchronized(transitions){State old=transitions.get(v);if(old!=null)transitions.put(v,new State(old.active,old.frozen,old.revision+1));}
  }
  private static final Field lastCrashVelocity;
@@ -41,6 +41,21 @@ public final class AircraftStreamingMotion {
  private static final Field desired;
  static {Field f=null;try{f=BaseVehicle.class.getDeclaredField("desirePhysicsActive");f.setAccessible(true);}catch(Exception ignored){}desired=f;}
  private static boolean owner(BaseVehicle v){return !GameServer.server && (!GameClient.client || v.isLocalPhysicSim());}
+ static boolean waitingForChunks(BaseVehicle v){
+  try{return frozen!=null && frozen.getBoolean(v);}catch(IllegalAccessException ignored){return false;}
+ }
+ @se.krka.kahlua.integration.annotations.LuaMethod(name="VSCAircraftWaitingForChunks",global=true)
+ public static boolean waiting(BaseVehicle v){return v!=null && AircraftSpeed.registered(v) && waitingForChunks(v);}
+ @se.krka.kahlua.integration.annotations.LuaMethod(name="VSCAircraftCheckpointVelocity",global=true)
+ public static String checkpointVelocity(BaseVehicle v){
+  Held h=v==null?null:held.get(v);
+  Forecast f=h==null?null:predictionVelocity(v);
+  return f!=null && f.held()?h.state[7]+"|"+h.state[8]+"|"+h.state[9]:"";
+ }
+ private static void restoreMass(BaseVehicle v,Held h){
+  if(h.massHold && v.getId()==h.id && !v.isRemovedFromWorld() && Float.isFinite(v.getMass()) && v.getMass()>0)
+   Bullet.setVehicleMass(v.getId(),v.getMass());
+ }
  /** update() writes this effective mass every frame, independently of
   * updateTotalMass(). Keep the streaming hold while Java getMass stays real. */
  public static float effectiveMass(BaseVehicle v,float normal){
@@ -57,10 +72,10 @@ public final class AircraftStreamingMotion {
  public static void watch(BaseVehicle v)throws Exception{
   Held h=held.get(v);if(h==null || frozen==null)return;
   if(!owner(v) || !AircraftSpeed.registered(v) || v.getId()!=h.id
-      || v.getDriver()!=h.driver.get() || v.netPlayerAuthorization!=h.authority){held.remove(v);return;}
+      || v.getDriver()!=h.driver.get() || v.netPlayerAuthorization!=h.authority){restoreMass(v,h);held.remove(v);return;}
   if(frozen.getBoolean(v))return;
   if(!v.isPhysicsActive() && !v.isStatic && desired!=null && desired.getBoolean(v))v.setPhysicsActive(true,false);
-  else if(v.isPhysicsActive())after(v);
+  else if(v.isPhysicsActive()){restoreMass(v,h);after(v);}
  }
  private static final StackWalker callers=StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE);
  /** The vanilla missing-square rescue clamps XY into the old chunk and replaces
@@ -149,7 +164,7 @@ public final class AircraftStreamingMotion {
   // Zero inverse mass holds the same rigid body without erasing that history.
   // Restore the real mass before any wake, manual stop or ownership transition.
   if(previous!=null && previous.massHold && (!waiting || !active || !AircraftSpeed.registered(v) || !owner(v))) {
-   if(v.getId()==previous.id && Float.isFinite(v.getMass()) && v.getMass()>0)Bullet.setVehicleMass(v.getId(),v.getMass());
+   restoreMass(v,previous);
   }
   if(frozen==null || !AircraftSpeed.registered(v) || !owner(v)){held.remove(v);return setStatic;}
   if(!active){held.remove(v);return setStatic;}

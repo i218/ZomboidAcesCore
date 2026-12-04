@@ -2,7 +2,24 @@ require "VSC/AircraftTeleport"
 require "VSC/CoreEvents"
 require "VSC/PhysicsAdapter"
 require "ISUI/Maps/ISWorldMap"
+require "ISUI/ISInventoryPage"
 local T=VSC.AircraftTeleport
+function T.releaseLootSelection(vehicle)
+    for i=0,3 do
+        local player=getSpecificPlayer(i)
+        local loot=player and player:getVehicle()==vehicle and getPlayerLoot and getPlayerLoot(i)
+        local pane=loot and loot.inventoryPane
+        local inventory=pane and pane.inventory
+        local part=inventory and inventory:getVehiclePart()
+        if part and (not part:getVehicle() or part:getVehicle()==vehicle) then
+            local floor=ISInventoryPage.GetFloorContainer(i)
+            if floor then
+                pane.lastinventory=floor
+                loot:setNewContainer(floor)
+            end
+        end
+    end
+end
 function T.request(map,x,y)
     local player=map.character or getSpecificPlayer(0)
     local v=player and player:getVehicle()

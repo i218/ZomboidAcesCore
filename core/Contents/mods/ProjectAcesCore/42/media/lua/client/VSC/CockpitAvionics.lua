@@ -92,6 +92,8 @@ function A.install(vehicle, config)
     end
     text[#text + 1] = "}"
     local script = VehicleScript.new()
+    script:setModule(vehicle:getScript():getModule())
+    script:InitLoadPP("VSCCockpitAvionicsPrivate")
     script:Load("VSCCockpitAvionicsPrivate", table.concat(text, "\n"))
     record.script = script
     for _,entry in ipairs(record.parts) do

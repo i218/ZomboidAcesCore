@@ -33,7 +33,10 @@ public final class CannonView {
  public static double height(Object scene){return heights.getOrDefault(scene,Double.NaN);}
  public static Vector3f relative(Camera c,double x,double y,double z)throws Exception {
   float lift=c.relief==null?0:((Number)c.relief.getClass().getMethod("scene",double.class,double.class).invoke(c.relief,x,z)).floatValue();
-  return new Vector3f((float)-(x-c.x),(float)(y-c.z)+lift,(float)-(z-c.y));
+  return airRelative(c,x,y,z).add(0,lift,0);
+ }
+ static Vector3f airRelative(Camera c,double x,double y,double z){
+  return new Vector3f((float)-(x-c.x),(float)(y-c.z),(float)-(z-c.y));
  }
  public static float[] project(Camera c,double x,double y,double z)throws Exception {
   Vector4f clip=c.matrix.transform(new Vector4f(relative(c,x,y,z),1));
@@ -61,9 +64,17 @@ public final class CannonView {
  }
  @LuaMethod(name="VSCProjectCannonPoint",global=true)
  public static String project(BaseVehicle vehicle,double x,double y,double z){
+  return project(vehicle,x,y,z,true);
+ }
+ @LuaMethod(name="VSCProjectCannonTracerPoint",global=true)
+ public static String projectTracer(BaseVehicle vehicle,double x,double y,double z){
+  return project(vehicle,x,y,z,false);
+ }
+ private static String project(BaseVehicle vehicle,double x,double y,double z,boolean terrainPoint){
   Camera c=latest.get(vehicle);
   if(c==null||System.nanoTime()-c.at>500_000_000L||!Double.isFinite(x+y+z)||!AircraftRender.viewpointEnabled())return "";
-  try{float[] p=project(c,x,y,z);return p==null?"":Float.toString(p[0])+"|"+Float.toString(p[1]);}
+  try{float[] p=terrainPoint?project(c,x,y,z):clip(c,c.matrix.transform(new Vector4f(airRelative(c,x,y,z),1)));
+   return p==null?"":Float.toString(p[0])+"|"+Float.toString(p[1]);}
   catch(Exception e){AircraftRender.failure("cannon projection",e);return "";}
  }
 }

@@ -1,13 +1,12 @@
 package vsc.render;
 
-import fmod.fmod.FMODSoundEmitter;
+import zombie.SoundManager;
 import me.zed_0xff.zombie_buddy.Patch;
 
-@Patch(className="fmod.fmod.FMODSoundEmitter", methodName="tick", strictMatch=true)
+@Patch(className="zombie.SoundManager", methodName="updateMusic", strictMatch=true)
 public final class PatchStockMenuAudio {
     @Patch.OnEnter
-    public static void enter(@Patch.This FMODSoundEmitter emitter) {
-        // SoundManager has already set the vanilla volume for the current tick.
-        StockMenuAudio.beforeTick(emitter);
+    public static void enter(@Patch.This SoundManager manager) {
+        StockMenuAudio.stopStockTrack(manager);
     }
 }

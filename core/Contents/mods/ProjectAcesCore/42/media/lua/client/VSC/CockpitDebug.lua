@@ -88,6 +88,44 @@ function D.flightModeMenu(context, player)
     end
 end
 
+local function launchBody(player,vehicle)
+    local r=VSC.Runtime
+    if not player or not vehicle or player~=getPlayer() or vehicle:getDriver()~=player or not D.allowed(vehicle)
+        or player:isDead() or r.bench or r.manualPause or vehicle:isRemovedFromWorld()
+        or (isClient() and (not r.adminAllowed() or not vehicle:isLocalPhysicSim()))
+        or (VSC.AircraftTeleport and VSC.AircraftTeleport.busy(vehicle))
+        or (VSCAircraftWaitingForChunks and VSCAircraftWaitingForChunks(vehicle)) then return end
+    local definition=VSC.Registry.get(vehicle)
+    local water=VSC.WaterState and VSC.WaterState.get(vehicle)
+    if water and water.floating then return end
+    local body=VSC.Physics.read(vehicle,nil,.01,definition,true)
+    if body.grounded==true then return body end
+end
+
+function D.launch(player,vehicle)
+    local body=launchBody(player,vehicle)
+    if not body then return false end
+    local r=VSC.Runtime
+    local heading=VSC.Autopilot.heading(body.orientation)
+    vehicle:setPhysicsActive(true,false)
+    vehicle:setAngles(0,math.deg(heading),0)
+    local transform=vehicle:getWorldTransform(Transform.new());local origin=transform:getOrigin()
+    origin:set(origin:x(),body.position.y+250,origin:z())
+    vehicle:setWorldTransform(transform)
+    r.previous=nil;r.body=nil;r.result=nil;r.autopilot=nil;r.pendingLevel=nil;r.isometricFlight=nil
+    r.streamingMomentum=nil;r.boundaryDamage=nil
+    if VSC.RestAdapter then VSC.RestAdapter.records[vehicle:getId()]=nil end
+    if VSC.FlightPersistence then VSC.FlightPersistence.pending[vehicle]=nil end
+    VSC.Physics.invalidate(vehicle)
+    return true
+end
+
+function D.launchMenu(context,player)
+    local vehicle=player and player:getVehicle()
+    local row=context:addOption(getText('UI_VSC_DebugLaunchAircraft'),player,D.launch,vehicle)
+    row.notAvailable=not launchBody(player,vehicle)
+end
+
 local function restoreFlightMode()
     if D.luaPresentation and VSCSetDebugLuaFlightMode then setFlightMode(false) end
 end

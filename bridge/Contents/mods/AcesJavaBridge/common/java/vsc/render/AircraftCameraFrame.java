@@ -13,6 +13,7 @@ public final class AircraftCameraFrame {
  private static final Map<BaseVehicle,Float> cockpitYaw=Collections.synchronizedMap(new WeakHashMap<>());
  private static final Map<Object,Quaternionf> cockpit=Collections.synchronizedMap(new WeakHashMap<>());
  private static final Map<Object,WeakReference<BaseVehicle>> owned=Collections.synchronizedMap(new WeakHashMap<>());
+ private static final Map<Object,Long> alignedChase=Collections.synchronizedMap(new WeakHashMap<>());
  private static final Map<Object,Vector3f> eyes=Collections.synchronizedMap(new WeakHashMap<>());
  public static void localEye(Object frame,Vector3f eye){eyes.put(frame,new Vector3f(eye));}
  public static void begin(Object frame,BaseVehicle vehicle){
@@ -22,17 +23,20 @@ public final class AircraftCameraFrame {
   BaseVehicle previous=owner(frame);
   AircraftTelemetry.begin(frame,vehicle==null || AircraftRender.freeCamera(frame)?null:vehicle);
   if(AircraftRender.profile(vehicle)==null || AircraftRender.freeCamera(frame)) {
+   alignedChase.remove(frame);
    owned.remove(frame);cockpit.remove(frame);eyes.remove(frame);AircraftCockpit.forget(frame,previous);
    AircraftChase.forget(frame,previous);
    if(previous!=null)cockpitYaw.remove(previous);
   } else {
-   if(previous!=vehicle){cockpit.remove(frame);eyes.remove(frame);if(previous!=null)cockpitYaw.remove(previous);}
+   if(previous!=vehicle){alignedChase.remove(frame);cockpit.remove(frame);eyes.remove(frame);if(previous!=null)cockpitYaw.remove(previous);}
    owned.put(frame,new WeakReference<>(vehicle));
    rotation(frame,vehicle.jniTransform.getRotation(new Quaternionf()));
   }
  }
  private static BaseVehicle owner(Object frame){var ref=owned.get(frame);return ref==null?null:ref.get();}
  public static boolean active(Object frame){return AircraftRender.javaPresentation() && owner(frame)!=null && !AircraftRender.freeCamera(frame);}
+ static long frameNumber(Object frame){return ((Number)AircraftRender.get(frame,"number")).longValue();}
+ static boolean chaseAligned(Object frame){Long at=alignedChase.get(frame);return at!=null && at==frameNumber(frame);}
  private static void rotation(Object frame,Quaternionf q) {
   BaseVehicle vehicle=owner(frame);if(vehicle==null || !Float.isFinite(q.x) || !Float.isFinite(q.y) || !Float.isFinite(q.z) || !Float.isFinite(q.w) || q.lengthSquared()<1e-8f)return;
   float yaw=cockpitYaw.computeIfAbsent(vehicle,v->AircraftRender.number(frame,"viewYaw"));
@@ -68,15 +72,22 @@ public final class AircraftCameraFrame {
   float previousY=AircraftRender.number(shot,"pivotY");
   AircraftRender.put(shot,"pivotX",centre.x);AircraftRender.put(shot,"pivotY",centre.y);AircraftRender.put(shot,"pivotZ",centre.z);
   Quaternionf rotation=null;
-  if(matrix.determinant3x3()>1e-8f){
+  float determinant=matrix.determinant3x3();
+  if(Math.abs(determinant)>1e-8f){
    // Viewpoint camera axes are (-east,up,-south). Undo only that proper rotation.
-   rotation=new Matrix4f().scaling(-1,1,-1).mul(matrix).getUnnormalizedRotation(new Quaternionf()).normalize();
-   AircraftRender.tilt(frame,rotation);
-   rotation(frame,rotation);
-   AircraftCockpit.rotation(frame,rotation);
+   Matrix4f basis=new Matrix4f().scaling(-1,1,-1).mul(matrix);
+   // A mirrored vehicle mesh still has a usable up and forward axis.
+   if(determinant<0)basis.scale(-1,1,1);
+   rotation=basis.getUnnormalizedRotation(new Quaternionf()).normalize();
+   if(determinant>0){
+    AircraftRender.tilt(frame,rotation);
+    rotation(frame,rotation);
+    AircraftCockpit.rotation(frame,rotation);
+   }
   }
   AircraftChase.anchor(shot,centre.y-previousY,rotation);
-  AircraftLandingLight.align(frame,vehicle,centre,rotation);
+  alignedChase.put(frame,frameNumber(frame));
+  AircraftLandingLight.align(frame,vehicle,centre,determinant>0?rotation:null);
   AircraftTelemetry.align(frame,vehicle,centre);
   AircraftTemporal.aligned(frame);
  }

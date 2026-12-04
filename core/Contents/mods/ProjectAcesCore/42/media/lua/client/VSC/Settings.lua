@@ -62,6 +62,8 @@ options:addTitle("UI_VSC_Dash_Title")
 local dashboardStyle=options:addComboBox('dashboardStyle','UI_VSC_Dash_Style')
 for i,key in ipairs({'Hybrid','Analog','Glass','Strip'}) do dashboardStyle:addItem('UI_VSC_Dash_'..key,i==1) end
 local dashboardScale=options:addSlider('dashboardScale','UI_VSC_Dash_Scale',75,150,5,100)
+local drawerOpacity=options:addSlider('dashboardDrawerOpacity','UI_VSC_Dash_DrawerOpacity',0,100,1,70)
+function S.dashboardDrawerOpacity()return VSC.Math.clamp(tonumber(drawerOpacity:getValue()) or 70,0,100)/100 end
 function S.dashboardScale()return VSC.Math.clamp(VSC.Math.number(dashboardScale:getValue())or 100,75,150)/100 end
 function S.dashboardStyle()
     local value=VSC.Math.number(dashboardStyle:getValue())

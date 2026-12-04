@@ -143,8 +143,10 @@ end
 function W.square(square)
  local x,y,z=square:getX(),square:getY(),square:getZ()
  local bucket=buckets[math.floor(x/32)..":"..math.floor(y/32)]
- for _,site in pairs(bucket or {})do
-  if not W.completed(site.id)and z==site.z and close(x,site.x)<=site.halfWidth and close(y,site.y)<=site.halfLength and(not site.mapGuard or VSC.WorldSpawnZones.preferred(site))then W.queue(site)end
+ if bucket then
+  for _,site in pairs(bucket)do
+   if z==site.z and close(x,site.x)<=site.halfWidth and close(y,site.y)<=site.halfLength and not W.completed(site.id)and(not site.mapGuard or VSC.WorldSpawnZones.preferred(site))then W.queue(site)end
+  end
  end
  if VSC.WorldSpawnZones then VSC.WorldSpawnZones.square(W,square)end
 end

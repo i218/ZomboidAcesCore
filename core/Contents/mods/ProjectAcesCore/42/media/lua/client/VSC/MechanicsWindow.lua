@@ -2,7 +2,7 @@ require 'VSC/AircraftMechanics'
 require 'Vehicles/ISUI/ISVehicleMenu'
 require 'Vehicles/TimedActions/ISOpenMechanicsUIAction'
 if VSC.MechanicsWindow then return end
-VSC.MechanicsWindow={windows={},context={},wrappers=setmetatable({},{__mode='k'})}
+VSC.MechanicsWindow={windows={},context={},opening={},wrappers=setmetatable({},{__mode='k'})}
 local C=VSC.MechanicsWindow
 local function service(v)local p=VSC.AircraftSystems.get(v);return p and p.mechanics end
 local function pack(...)return {n=select('#',...),...}end
@@ -41,9 +41,7 @@ function C.class()
  end
  C.Window=W;return W
 end
-function C.forVehicle(n,vehicle)
- if not service(vehicle)then hide(C.windows[n]);return C.originalFactory(n)end
- local player=getSpecificPlayer(n);if not player then return C.originalFactory(n)end
+local function prepare(n,player,vehicle)
  local ui=C.windows[n]
  if ui and ui.chr~=player then ui:removeFromUIManager();C.windows[n]=nil;ui=nil end
  if not ui then
@@ -62,10 +60,23 @@ function C.forVehicle(n,vehicle)
  if ui.vehicle~=vehicle then hide(ui)end
  return ui
 end
+function C.forVehicle(n,vehicle)
+ if C.opening[n] then return C.windows[n] end
+ if not service(vehicle)then hide(C.windows[n]);return C.originalFactory(n)end
+ local player=getSpecificPlayer(n);if not player then return C.originalFactory(n)end
+ -- Viewpoint QOL queries getPlayerMechanicsUI synchronously from setVisible.
+ -- A visibility query during setup must not construct another window.
+ C.opening[n]=true
+ local ok,ui=pcall(prepare,n,player,vehicle)
+ C.opening[n]=nil
+ if not ok then error(ui)end
+ return ui
+end
 function C.install()
  if type(getPlayerMechanicsUI)=='function' and not C.wrappers[getPlayerMechanicsUI]then
   local original=getPlayerMechanicsUI;C.originalFactory=C.originalFactory or original
   local wrapper=function(n)
+   if C.opening[n] then return C.windows[n] end
    local context=C.context[n]
    if context then
     if service(context.vehicle)then return C.forVehicle(n,context.vehicle)end
@@ -100,7 +111,7 @@ function C.install()
 end
 function C.clear()
  for _,ui in pairs(C.windows)do pcall(function()ui:close();ui:removeFromUIManager()end)end
- C.windows={};C.context={}
+ C.windows={};C.context={};C.opening={}
 end
 C.install()
 Events.OnGameStart.Add(function()C.clear();C.install()end)

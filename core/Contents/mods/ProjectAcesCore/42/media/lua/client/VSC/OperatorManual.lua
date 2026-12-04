@@ -52,7 +52,7 @@ function Panel:new(player,vehicle,config)
  o.page=1;o.scroll=0;o.openedAt=getTimestampMs();return o
 end
 function Panel:change(delta)
- self.page=(self.page-1+delta)%#self.pages+1;self.scroll=0;self.plan=nil
+ self.page=(self.page-1+delta+#self.pages)%#self.pages+1;self.scroll=0;self.plan=nil
 end
 local function wrap(value,width)
  local lines={};local line='';local tm=getTextManager()

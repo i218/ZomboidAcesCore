@@ -1,0 +1,8 @@
+[h1]Project Aces Core — 0.0.240[/h1]
+[list]
+[*]Menu muting now stops the stock sound event itself, including its embedded ambience, and suppresses the stock menu thunder and lamp effects. Button sounds and add-on music remain available.
+[*]Viewpoint's third-person camera uses the body pose captured for the same frame. It no longer reuses camera placement from a previous frame or lets live physics overwrite the captured camera pivot.
+[*]Fixed the extra opaque layer under the Menu drawer. Menu and Status now use the same background opacity setting.
+[*]Removed the idle Fox 2 search message from the HUD. Target acquisition and lock indications remain available.
+[*]The solo loading recovery now detects stale chunk slots. Chunks with live references are protected from recycling while the normal loader rebuilds missing slots.
+[/list]

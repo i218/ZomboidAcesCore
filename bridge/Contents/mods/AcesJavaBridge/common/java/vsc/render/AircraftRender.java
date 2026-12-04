@@ -175,9 +175,11 @@ public final class AircraftRender {
         BaseVehicle v=cameraVehicle.get();if(v==null || freeCamera(frame))return;
         float distance=AircraftChase.distance(v);if(distance<=0)return;
         Object shot=get(frame,"cameraShot");
-        put(shot,"pivotX",-(v.getX()-number(frame,"camX")));
-        put(shot,"pivotY",v.jniTransform.origin.y-number(frame,"camZ")*HEIGHT_SCALE);
-        put(shot,"pivotZ",-(v.getY()-number(frame,"camY")));
+        if(!AircraftCameraFrame.chaseAligned(frame)) {
+            put(shot,"pivotX",-(v.getX()-number(frame,"camX")));
+            put(shot,"pivotY",v.jniTransform.origin.y-number(frame,"camZ")*HEIGHT_SCALE);
+            put(shot,"pivotZ",-(v.getY()-number(frame,"camY")));
+        }
         put(shot,"distance",distance);
         // AircraftChase.place owns its rotated ground collision trace as well
         // as the minimum external radius. Do not apply the car boom a second time.
