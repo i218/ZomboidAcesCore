@@ -1,0 +1,4 @@
+[h1]Project Aces Core — 0.0.245[/h1]
+[list]
+[*]Added an aircraft script registry for integrations. Highway can report supported aircraft to Real Water Aircraft Compatibility while each aircraft mod keeps control of its own flight systems.
+[/list]
